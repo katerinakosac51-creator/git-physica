@@ -1,0 +1,19 @@
+id: alpha-square
+seq: 10
+author: { name: Alpha, email: alpha@fixture.example }
+date: "0001-01-01"
+citation:
+  reference: "Alpha (year 1). On Squares."
+  doi: null
+  url: null
+target: area
+formula:
+  latex: "A = s^2"
+  sympy: "s**2"
+  dimensions: "L^2"
+  symbols: [s]
+supersedes: []
+reduces_to: null
+regime: "all"
+predictions: []
+narrative: "Area of a square is the side squared."
