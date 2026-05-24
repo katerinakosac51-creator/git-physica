@@ -135,7 +135,9 @@ _HTML = r"""<!doctype html>
   #legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:12px; }
   #legend span { display:inline-flex; align-items:center; gap:5px; color:var(--muted); }
   #legend i { width:11px; height:11px; border-radius:3px; display:inline-block; }
-  #wrap { position:relative; }
+  #wrap { position:relative; cursor:grab; }
+  #wrap.panning { cursor:grabbing; }
+  .node { cursor:auto; }
   svg#edges { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   #nodes { position:relative; }
   .node { position:absolute; width:300px; transform:translateY(-50%);
@@ -147,7 +149,7 @@ _HTML = r"""<!doctype html>
   .node .who { font-weight:650; }
   .node .tgt { margin-left:auto; font-size:11px; color:var(--muted);
                font-family:ui-monospace,monospace; }
-  .node .formula { margin:7px 0 2px; overflow-x:auto; }
+  .node .formula { margin:7px 0 2px; overflow-x:auto; overflow-y:hidden; padding-bottom:2px; }
   .node .formula .katex { font-size:1.02em; }
   .node .meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; align-items:center; }
   .badge { font-size:11px; padding:1px 7px; border-radius:20px; border:1px solid; }
@@ -179,7 +181,7 @@ _HTML = r"""<!doctype html>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 const DATA = JSON.parse(document.getElementById('data').textContent);
-const COLW = 340, ROW = 132, PADX = 40, PADY = 70, NODE_W = 300;
+const COLW = 340, ROW = 156, PADX = 40, PADY = 70, NODE_W = 300;
 const order = DATA.branches;
 const colX = {}; order.forEach((b,i)=> colX[b] = PADX + i*COLW + NODE_W/2);
 
@@ -246,6 +248,20 @@ function renderMath(){
   });
 }
 if (window.katex) renderMath(); else window.addEventListener('load', renderMath);
+
+// drag-to-pan: dragging the background scrolls the canvas; nodes stay interactive
+let pan = null;
+wrap.addEventListener('mousedown', ev => {
+  if (ev.button !== 0 || ev.target.closest('.node')) return;
+  pan = {x: ev.clientX, y: ev.clientY, sx: window.scrollX, sy: window.scrollY};
+  wrap.classList.add('panning');
+  ev.preventDefault();
+});
+window.addEventListener('mousemove', ev => {
+  if (!pan) return;
+  window.scrollTo(pan.sx - (ev.clientX - pan.x), pan.sy - (ev.clientY - pan.y));
+});
+window.addEventListener('mouseup', () => { pan = null; wrap.classList.remove('panning'); });
 </script>
 </body>
 </html>
