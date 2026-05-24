@@ -20,6 +20,11 @@ symbols:
   e: "1"
   G: "L^3 M^-1 T^-2"
   pi: "1"
+  q: "I T"
+  k_e: "M L^3 T^-4 I^-2"
+  nu: "T^-1"
+  h: "M L^2 T^-1"
+  p: "M L T^-1"
 
 # Fundamental + system constants (SI)
 constants:
@@ -33,6 +38,11 @@ constants:
   mercury_orbits_per_century: 415.2
   earth_a: 1.496e11
   arcsec_per_rad: 206264.806
+  mu0: 1.25663706212e-6
+  eps0: 8.8541878128e-12
+  m_e: 9.1093837015e-31
+  elem_charge: 1.602176634e-19
+  planck_h: 6.62607015e-34
 
 # Observed values to compare predictions against
 observations:
@@ -45,3 +55,9 @@ observations:
   light_deflection_arcsec:
     value: 1.75
     tolerance: 0.05
+  speed_of_light_m_s:
+    value: 2.998e8
+    tolerance: 1.0e6
+  hydrogen_ground_state_eV:
+    value: -13.6056
+    tolerance: 0.01

@@ -1,0 +1,25 @@
+id: maxwell-1865
+seq: 58
+author: { name: James Clerk Maxwell, email: maxwell@cambridge.example }
+date: "1865-01-01"
+citation:
+  reference: "Maxwell, J. C. (1865). A Dynamical Theory of the Electromagnetic Field. Phil. Trans. R. Soc. 155:459."
+  doi: "10.1098/rstl.1865.0008"
+  url: null
+target: electromagnetism
+branch: em
+parents: [coulomb-1785, faraday-1831]
+formula:
+  latex: "\\nabla\\cdot\\mathbf{E}=\\rho/\\varepsilon_0,\\ \\nabla\\cdot\\mathbf{B}=0,\\ \\nabla\\times\\mathbf{E}=-\\partial_t\\mathbf{B},\\ \\nabla\\times\\mathbf{B}=\\mu_0\\mathbf{J}+\\mu_0\\varepsilon_0\\partial_t\\mathbf{E}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: []
+reduces_to: null
+regime: "classical electromagnetism; unifies electricity and magnetism"
+predictions:
+  - name: speed_of_light
+    compute: "1/sqrt(mu0*eps0)"
+    observation: speed_of_light_m_s
+    status: pass
+narrative: "Four equations unify electricity and magnetism into one field — and predict electromagnetic waves travelling at 1/sqrt(mu0 eps0). Light IS electromagnetism. The first great unification, recorded here as a git merge of the electricity and magnetism branches."

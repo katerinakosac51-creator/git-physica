@@ -1,0 +1,21 @@
+id: coulomb-1785
+seq: 55
+author: { name: Charles-Augustin de Coulomb, email: coulomb@paris.example }
+date: "1785-01-01"
+citation:
+  reference: "Coulomb, C.-A. (1785). Premier Memoire sur l'Electricite et le Magnetisme."
+  doi: null
+  url: null
+target: electricity
+branch: electricity
+parents: [aristotle-physica]
+formula:
+  latex: "F = k_e \\frac{q_1 q_2}{r^2}"
+  sympy: "k_e*q**2/r**2"
+  dimensions: "M L T^-2"
+  symbols: [k_e, q, r]
+supersedes: []
+reduces_to: null
+regime: "electrostatics, point charges"
+predictions: []
+narrative: "Electric charges attract or repel by an inverse-square law — the electrostatic twin of Newton's gravitation."

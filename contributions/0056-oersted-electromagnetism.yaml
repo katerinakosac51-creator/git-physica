@@ -1,0 +1,21 @@
+id: oersted-1820
+seq: 56
+author: { name: Hans Christian Orsted, email: oersted@copenhagen.example }
+date: "1820-01-01"
+citation:
+  reference: "Orsted, H. C. (1820). Experimenta circa effectum conflictus electrici in acum magneticam."
+  doi: null
+  url: null
+target: magnetism
+branch: magnetism
+parents: [aristotle-physica]
+formula:
+  latex: "\\nabla \\times \\mathbf{B} \\propto \\mathbf{J}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: []
+reduces_to: null
+regime: "an electric current deflects a compass needle"
+predictions: []
+narrative: "An electric current deflects a magnetic needle — the first evidence that electricity and magnetism are linked."

@@ -1,0 +1,20 @@
+id: faraday-1831
+seq: 57
+author: { name: Michael Faraday, email: faraday@london.example }
+date: "1831-01-01"
+citation:
+  reference: "Faraday, M. (1831). Experimental Researches in Electricity, Series I."
+  doi: null
+  url: null
+target: magnetism
+branch: magnetism
+formula:
+  latex: "\\mathcal{E} = -\\frac{d\\Phi_B}{dt}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: [oersted-1820]
+reduces_to: null
+regime: "a changing magnetic flux induces an EMF"
+predictions: []
+narrative: "A changing magnetic field induces an electric current — the converse of Orsted, and the principle of the dynamo."
