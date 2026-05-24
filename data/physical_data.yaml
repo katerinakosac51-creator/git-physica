@@ -61,3 +61,6 @@ observations:
   hydrogen_ground_state_eV:
     value: -13.6056
     tolerance: 0.01
+  positron_mass_kg:
+    value: 9.1093837015e-31
+    tolerance: 1.0e-33

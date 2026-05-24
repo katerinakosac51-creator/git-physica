@@ -1,0 +1,14 @@
+id: yang-mills-1954
+seq: 105
+author: { name: Yang and Mills, email: yangmills@brookhaven.example }
+date: "1954-01-01"
+citation: { reference: "Yang, C. N.; Mills, R. L. (1954). Conservation of Isotopic Spin and Isotopic Gauge Invariance. Phys. Rev. 96:191.", doi: "10.1103/PhysRev.96.191", url: null }
+target: gauge_theory
+branch: gauge
+parents: [noether-1918, qed-1948]
+formula: { latex: "F_{\\mu\\nu}^a = \\partial_\\mu A_\\nu^a - \\partial_\\nu A_\\mu^a + g f^{abc} A_\\mu^b A_\\nu^c", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "non-abelian gauge theory — the mathematical backbone of the Standard Model"
+predictions: []
+narrative: "Non-abelian gauge theory: local symmetry dictates the forces. Built on Noether's symmetry principle and QED, it is the template for both the weak and strong interactions."

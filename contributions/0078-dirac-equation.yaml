@@ -1,0 +1,18 @@
+id: dirac-1928
+seq: 78
+author: { name: Paul Dirac, email: dirac@cambridge.example }
+date: "1928-01-01"
+citation: { reference: "Dirac, P. A. M. (1928). The Quantum Theory of the Electron. Proc. R. Soc. A 117:610.", doi: "10.1098/rspa.1928.0023", url: null }
+target: quantum
+branch: quantum
+parents: [heisenberg-1927, einstein-1905-sr-energy]
+formula: { latex: "(i\\gamma^\\mu \\partial_\\mu - m)\\psi = 0", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "relativistic electron; merges quantum mechanics and special relativity"
+predictions:
+  - name: positron_mass
+    compute: "m_e"
+    observation: positron_mass_kg
+    status: pass
+narrative: "A relativistic wave equation for the electron — a merge of quantum mechanics and special relativity — that predicted antimatter: a positron with the electron's mass and opposite charge (found by Anderson in 1932)."

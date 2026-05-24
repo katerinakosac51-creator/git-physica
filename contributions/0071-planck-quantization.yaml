@@ -5,7 +5,7 @@ date: "1900-12-14"
 citation: { reference: "Planck, M. (1900). Zur Theorie des Gesetzes der Energieverteilung im Normalspektrum. Verh. Dtsch. Phys. Ges. 2:237.", doi: null, url: null }
 target: quantum
 branch: quantum
-parents: [maxwell-1865]
+parents: [maxwell-1865, boltzmann-1877]
 formula: { latex: "E = h\\nu", sympy: "h*nu", dimensions: "M L^2 T^-2", symbols: [h, nu] }
 supersedes: []
 reduces_to: null

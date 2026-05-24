@@ -1,0 +1,14 @@
+id: carnot-1824
+seq: 51
+author: { name: Sadi Carnot, email: carnot@paris.example }
+date: "1824-01-01"
+citation: { reference: "Carnot, S. (1824). Reflexions sur la puissance motrice du feu.", doi: null, url: null }
+target: thermodynamics
+branch: thermo
+parents: [aristotle-physica]
+formula: { latex: "\\eta = 1 - \\frac{T_c}{T_h}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "ideal heat engine efficiency bound"
+predictions: []
+narrative: "No heat engine between two reservoirs can beat the Carnot efficiency 1 - Tc/Th — the seed of the second law."

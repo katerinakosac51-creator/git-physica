@@ -1,0 +1,13 @@
+id: boltzmann-1877
+seq: 53
+author: { name: Ludwig Boltzmann, email: boltzmann@vienna.example }
+date: "1877-01-01"
+citation: { reference: "Boltzmann, L. (1877). Uber die Beziehung zwischen dem zweiten Hauptsatze und der Wahrscheinlichkeitsrechnung. Wiener Berichte 76:373.", doi: null, url: null }
+target: thermodynamics
+branch: thermo
+supersedes: [clausius-1865]
+formula: { latex: "S = k_B \\log W", sympy: "1", dimensions: "1", symbols: [] }
+reduces_to: null
+regime: "entropy is the log of microstate count — statistical mechanics"
+predictions: []
+narrative: "Entropy is statistical: S = k_B log W. Thermodynamics emerges from counting microstates."

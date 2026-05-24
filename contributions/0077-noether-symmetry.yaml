@@ -1,0 +1,14 @@
+id: noether-1918
+seq: 77
+author: { name: Emmy Noether, email: noether@gottingen.example }
+date: "1918-01-01"
+citation: { reference: "Noether, E. (1918). Invariante Variationsprobleme. Nachr. D. Konig. Gesellsch. D. Wiss. Zu Gottingen: 235.", doi: null, url: null }
+target: symmetry
+branch: symmetry
+parents: [hamilton-1834-dynamics]
+formula: { latex: "\\text{symmetry} \\Leftrightarrow \\text{conservation law}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "every differentiable symmetry yields a conserved quantity"
+predictions: []
+narrative: "Every continuous symmetry implies a conservation law — the deepest organizing principle in physics, branching off the variational (Hamiltonian) formulation."

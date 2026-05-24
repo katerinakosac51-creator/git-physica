@@ -1,0 +1,14 @@
+id: higgs-1964
+seq: 106
+author: { name: Peter Higgs, email: higgs@edinburgh.example }
+date: "1964-01-01"
+citation: { reference: "Higgs, P. W. (1964). Broken Symmetries and the Masses of Gauge Bosons. Phys. Rev. Lett. 13:508.", doi: "10.1103/PhysRevLett.13.508", url: null }
+target: quantum_field_theory
+branch: qft
+parents: [yang-mills-1954]
+formula: { latex: "\\langle\\phi\\rangle \\neq 0 \\Rightarrow m_W, m_Z \\neq 0", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "spontaneous symmetry breaking gives gauge bosons mass (boson found 2012)"
+predictions: []
+narrative: "A scalar field with a nonzero vacuum value breaks the gauge symmetry and gives the W and Z bosons mass — the missing piece that lets the electroweak gauge theory describe reality. The Higgs boson was found at the LHC in 2012."

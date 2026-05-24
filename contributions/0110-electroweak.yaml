@@ -5,7 +5,7 @@ date: "1967-01-01"
 citation: { reference: "Weinberg, S. (1967). A Model of Leptons. Phys. Rev. Lett. 19:1264.", doi: "10.1103/PhysRevLett.19.1264", url: null }
 target: quantum_field_theory
 branch: qft
-parents: [qed-1948, fermi-1933]
+parents: [higgs-1964, fermi-1933]
 formula: { latex: "SU(2)_L \\times U(1)_Y", sympy: "1", dimensions: "1", symbols: [] }
 supersedes: []
 reduces_to: null

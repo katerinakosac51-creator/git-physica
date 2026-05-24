@@ -1,0 +1,13 @@
+id: clausius-1865
+seq: 52
+author: { name: Rudolf Clausius, email: clausius@bonn.example }
+date: "1865-01-01"
+citation: { reference: "Clausius, R. (1865). Uber verschiedene fur die Anwendung bequeme Formen der Hauptgleichungen der mechanischen Warmetheorie. Annalen der Physik 201:353.", doi: null, url: null }
+target: thermodynamics
+branch: thermo
+formula: { latex: "dS = \\frac{\\delta Q_{rev}}{T}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "entropy as a state function; the second law"
+predictions: []
+narrative: "Entropy: the energy of the universe is constant, its entropy tends to a maximum."
