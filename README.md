@@ -67,6 +67,17 @@ blank for them. The authoritative date is therefore surfaced three ways: a
 `[YEAR]` prefix on every commit subject, a `Historical-Date:` trailer, and
 `TIMELINE.md`.
 
+## Add to it / develop
+
+Adding a paper is just one YAML file in `contributions/` — see
+[CONTRIBUTING.md](CONTRIBUTING.md). Before committing, run the gate:
+
+    python lint.py                  # dataset integrity (ids, seq order, refs, cycles, verification)
+    python -m pytest -q             # full test suite
+    python build_history.py --out build/showcase
+
+CI (`.github/workflows/ci.yml`) runs all of the above on every push.
+
 ## How it works
 
 Curated `contributions/*.yaml` are the source of truth. `build_history.py`

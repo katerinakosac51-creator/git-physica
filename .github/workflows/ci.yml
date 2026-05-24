@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint the dataset
+        run: python lint.py
+
+      - name: Run the test suite
+        run: python -m pytest -q
+
+      - name: Build the showcase history
+        run: python build_history.py --out build/showcase
+
+      - name: Render the visualisations
+        run: |
+          sudo apt-get update && sudo apt-get install -y graphviz
+          python visualize.py --out build/git-physica.html
+          python visualize_dot.py --out build/git-physica.dot
+          dot -Tsvg build/git-physica.dot -o build/git-physica.svg
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: git-physica-build
+          path: |
+            build/git-physica.html
+            build/git-physica.svg
