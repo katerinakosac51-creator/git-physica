@@ -1,0 +1,43 @@
+# git-physica
+
+The history of motion & gravitation — Aristotle to General Relativity — told as
+a git history where **each commit is a citable paper** and **every formula is
+machine-verified** (dimensions, limiting cases, numerical predictions).
+
+## Build the showcase history
+
+    python -m venv .venv && .venv/bin/python -m pip install -e ".[dev]"
+    .venv/bin/python build_history.py --out build/showcase
+
+## Read it
+
+    git -C build/showcase log --oneline         # the timeline ([YEAR] author: change)
+    git -C build/showcase blame gravitation.tex # who set each term
+    git -C build/showcase show <commit>         # a paper, as a diff
+    cat build/showcase/TIMELINE.md              # full dated timeline + formulas
+
+## A note on dates
+
+git cannot represent pre-1970 dates in its date column (they are negative Unix
+timestamps), and every figure here predates 1970. The build uses
+`git fast-import`, which stores the *real* historical timestamp in each commit
+object (see `git cat-file -p <commit>`), but `git log`'s date column renders
+blank for them. The authoritative date is therefore surfaced three ways: a
+`[YEAR]` prefix on every commit subject, a `Historical-Date:` trailer, and
+`TIMELINE.md`.
+
+## How it works
+
+Curated `contributions/*.yaml` are the source of truth. `build_history.py`
+replays them in chronological order (by `seq`), runs the verification suite
+(`verify/`: dimensions, limiting cases, numerical predictions) on each, writes
+the `.tex` formula files, and commits as the physicist with the historical date.
+The build is deterministic: the same dataset produces byte-identical history.
+
+The famous payoff: at the Newton commit, the Mercury perihelion prediction is
+recorded as a 43''/century `known_gap` — the historical anomaly, sitting in the
+verification output as an open ticket. At the Einstein general-relativity commit,
+that same prediction passes: the gap closes.
+
+See `docs/superpowers/specs/` for the design and `docs/superpowers/plans/` for
+the implementation plan.
