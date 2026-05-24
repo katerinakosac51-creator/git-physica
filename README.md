@@ -27,8 +27,18 @@ quantum-gravity tips are highlighted:
     xdg-open build/git-physica.html     # or open it in any browser
 
 It is generated from `contributions/*.yaml` and runs the verification suite, so it
-always matches the dataset. (Formulas are typeset with KaTeX from a CDN, so the
-page needs internet the first time you open it.)
+always matches the dataset. **Drag** the background to pan, **ctrl+scroll** (or the
+toolbar) to zoom and fit-to-screen, and **click any node** to trace its lineage
+(ancestors + descendants light up, the rest dims). Formulas are typeset with KaTeX
+from a CDN, so the page needs internet the first time you open it.
+
+For a browser-free, committable view there is also a static Graphviz diagram
+([`docs/git-physica.svg`](docs/git-physica.svg)):
+
+    python visualize_dot.py --out build/git-physica.dot
+    dot -Tsvg build/git-physica.dot -o docs/git-physica.svg
+
+![the git-physica DAG](docs/git-physica.svg)
 
 ## The unification DAG
 

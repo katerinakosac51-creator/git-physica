@@ -164,6 +164,15 @@ _HTML = r"""<!doctype html>
   footer { color:var(--muted); padding:18px 28px 40px; border-top:1px solid var(--line);
            font-size:12.5px; }
   code { font-family:ui-monospace,monospace; color:#79c0ff; }
+  .node { transition:opacity .15s; }
+  #toolbar { position:fixed; right:14px; bottom:14px; z-index:6; display:flex; gap:6px;
+             align-items:center; background:#161b22e0; border:1px solid var(--line);
+             border-radius:9px; padding:6px 9px; }
+  #toolbar button { background:#21262d; color:var(--ink); border:1px solid var(--line);
+                    border-radius:6px; padding:3px 10px; cursor:pointer;
+                    font:13px ui-monospace,monospace; }
+  #toolbar button:hover { background:#30363d; }
+  #toolbar .hint { color:var(--muted); font-size:11px; margin-left:6px; max-width:340px; }
 </style>
 </head>
 <body>
@@ -172,6 +181,13 @@ _HTML = r"""<!doctype html>
   <p>Each commit is a real paper · formulas &amp; predictions are machine-verified · the great unifications are git&nbsp;merges · gravity and the Standard Model never merge — quantum gravity is the open PR.</p>
   <div id="legend"></div>
 </header>
+<div id="toolbar">
+  <button id="zfit" title="fit to screen">Fit</button>
+  <button id="z1" title="actual size">1:1</button>
+  <button id="zout" title="zoom out">−</button>
+  <button id="zin" title="zoom in">+</button>
+  <span class="hint">ctrl+scroll to zoom · drag background to pan · click a node to trace its lineage</span>
+</div>
 <div id="wrap"><svg id="edges"></svg><div id="nodes"></div></div>
 <footer>
   Generated from <code>contributions/*.yaml</code> by <code>visualize.py</code>.
@@ -222,6 +238,7 @@ for (const e of DATA.edges) {
   p.setAttribute('stroke-width', e.merge ? 2.4 : 1.8);
   if (e.merge) p.setAttribute('stroke-dasharray','5 4');
   p.setAttribute('opacity', .8);
+  p.dataset.child = e.child; p.dataset.parent = e.parent;
   svg.appendChild(p);
 }
 
@@ -229,6 +246,7 @@ for (const e of DATA.edges) {
 const host=document.getElementById('nodes');
 for (const n of nodes) {
   const d=document.createElement('div');
+  d.dataset.id = n.id;
   d.className='node'+(n.tip?' tip':'')+((n.branch==='string-theory'||n.branch==='loop-quantum-gravity')?' draft':'');
   d.style.left=(xOf[n.id]-NODE_W/2)+'px'; d.style.top=yOf[n.id]+'px';
   d.style.borderLeftColor=DATA.colors[n.branch]||'#888';
@@ -254,18 +272,58 @@ function renderMath(){
 if (window.katex) renderMath(); else window.addEventListener('load', renderMath);
 
 // drag-to-pan: dragging the background scrolls the canvas; nodes stay interactive
-let pan = null;
+let pan = null, panMoved = false;
 wrap.addEventListener('mousedown', ev => {
   if (ev.button !== 0 || ev.target.closest('.node')) return;
   pan = {x: ev.clientX, y: ev.clientY, sx: window.scrollX, sy: window.scrollY};
-  wrap.classList.add('panning');
-  ev.preventDefault();
+  panMoved = false; wrap.classList.add('panning'); ev.preventDefault();
 });
 window.addEventListener('mousemove', ev => {
   if (!pan) return;
+  if (Math.abs(ev.clientX-pan.x) + Math.abs(ev.clientY-pan.y) > 3) panMoved = true;
   window.scrollTo(pan.sx - (ev.clientX - pan.x), pan.sy - (ev.clientY - pan.y));
 });
 window.addEventListener('mouseup', () => { pan = null; wrap.classList.remove('panning'); });
+
+// click a node -> trace its lineage (ancestors + descendants); click background clears
+const parentsOf = {}, childrenOf = {};
+DATA.nodes.forEach(n => { parentsOf[n.id] = []; childrenOf[n.id] = []; });
+DATA.edges.forEach(e => { parentsOf[e.child].push(e.parent); childrenOf[e.parent].push(e.child); });
+function reach(id, map) {
+  const seen = new Set(), st = [id];
+  while (st.length) { const x = st.pop(); for (const y of (map[x]||[])) if (!seen.has(y)) { seen.add(y); st.push(y); } }
+  return seen;
+}
+function highlight(id) {
+  const S = new Set([id]);
+  reach(id, parentsOf).forEach(x => S.add(x));
+  reach(id, childrenOf).forEach(x => S.add(x));
+  document.querySelectorAll('.node').forEach(el => el.style.opacity = S.has(el.dataset.id) ? '1' : '0.1');
+  svg.querySelectorAll('path').forEach(p =>
+    p.setAttribute('opacity', (S.has(p.dataset.child) && S.has(p.dataset.parent)) ? '0.95' : '0.04'));
+}
+function clearHighlight() {
+  document.querySelectorAll('.node').forEach(el => el.style.opacity = '1');
+  svg.querySelectorAll('path').forEach(p => p.setAttribute('opacity', '0.8'));
+}
+document.querySelectorAll('.node').forEach(el =>
+  el.addEventListener('click', ev => { ev.stopPropagation(); highlight(el.dataset.id); }));
+document.addEventListener('click', () => { if (panMoved) { panMoved = false; return; } clearHighlight(); });
+
+// zoom (uses CSS zoom so the scroll area scales): buttons + ctrl/cmd+wheel
+let z = 1;
+function setZoom(nz) { z = Math.max(0.12, Math.min(2.2, nz)); wrap.style.zoom = z; }
+function fit() {
+  const vw = window.innerWidth - 40, vh = window.innerHeight - headerEl.offsetHeight - 40;
+  setZoom(Math.min(vw / W, vh / H)); window.scrollTo(0, 0);
+}
+document.getElementById('zfit').onclick = fit;
+document.getElementById('z1').onclick = () => setZoom(1);
+document.getElementById('zin').onclick = () => setZoom(z * 1.2);
+document.getElementById('zout').onclick = () => setZoom(z / 1.2);
+window.addEventListener('wheel', ev => {
+  if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); setZoom(z * (ev.deltaY < 0 ? 1.1 : 0.9)); }
+}, {passive: false});
 </script>
 </body>
 </html>

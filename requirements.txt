@@ -1,0 +1,7 @@
+# Pinned for reproducible builds (the showcase git history is deterministic).
+# Runtime:
+sympy==1.14.0
+numpy==2.4.6
+PyYAML==6.0.3
+# Dev / test:
+pytest==9.0.3
