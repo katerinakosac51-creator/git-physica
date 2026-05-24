@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git-physica — the history of physics as a git DAG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+      integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#8b949e; --line:#30363d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:22px 28px 14px; border-bottom:1px solid var(--line); position:fixed; top:0;
+           left:0; right:0; background:#0d1117; z-index:5; }
+  h1 { margin:0 0 4px; font-size:21px; letter-spacing:.2px; }
+  h1 .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#58a6ff; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  #legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:12px; }
+  #legend span { display:inline-flex; align-items:center; gap:5px; color:var(--muted); }
+  #legend i { width:11px; height:11px; border-radius:3px; display:inline-block; }
+  #wrap { position:relative; cursor:grab; }
+  #wrap.panning { cursor:grabbing; }
+  .node { cursor:auto; }
+  svg#edges { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #nodes { position:relative; }
+  .node { position:absolute; width:300px; transform:translateY(-50%);
+          background:var(--panel); border:1px solid var(--line); border-left-width:4px;
+          border-radius:9px; padding:9px 12px; box-shadow:0 2px 10px #0006; }
+  .node .hd { display:flex; align-items:baseline; gap:8px; }
+  .node .yr { font-family:ui-monospace,monospace; font-size:12px; color:#fff;
+              background:#21262d; padding:1px 7px; border-radius:20px; white-space:nowrap; }
+  .node .who { font-weight:650; }
+  .node .tgt { margin-left:auto; font-size:11px; color:var(--muted);
+               font-family:ui-monospace,monospace; }
+  .node .formula { margin:7px 0 2px; overflow-x:auto; overflow-y:hidden; padding-bottom:2px; }
+  .node .formula .katex { font-size:1.02em; }
+  .node .meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; align-items:center; }
+  .badge { font-size:11px; padding:1px 7px; border-radius:20px; border:1px solid; }
+  .badge.pass { color:#3fb950; border-color:#23612e; background:#0f2913; }
+  .badge.known_gap { color:#d29922; border-color:#5c4611; background:#2b2106; }
+  .badge.merge { color:#a371f7; border-color:#3b2a63; background:#1a1029; }
+  .tiplabel { font-size:10.5px; letter-spacing:.4px; text-transform:uppercase; font-weight:700;
+              padding:1px 7px; border-radius:4px; }
+  .node.tip { box-shadow:0 0 0 2px #f0883e88, 0 2px 14px #0008; }
+  .node.draft { opacity:.82; border-style:dashed; }
+  .node .regime { color:var(--muted); font-size:11px; margin-top:5px; }
+  footer { color:var(--muted); padding:18px 28px 40px; border-top:1px solid var(--line);
+           font-size:12.5px; }
+  code { font-family:ui-monospace,monospace; color:#79c0ff; }
+  .node { transition:opacity .15s; }
+  #toolbar { position:fixed; right:14px; bottom:14px; z-index:6; display:flex; gap:6px;
+             align-items:center; background:#161b22e0; border:1px solid var(--line);
+             border-radius:9px; padding:6px 9px; }
+  #toolbar button { background:#21262d; color:var(--ink); border:1px solid var(--line);
+                    border-radius:6px; padding:3px 10px; cursor:pointer;
+                    font:13px ui-monospace,monospace; }
+  #toolbar button:hover { background:#30363d; }
+  #toolbar .hint { color:var(--muted); font-size:11px; margin-left:6px; max-width:340px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="mono">git-physica</span> — the history of physics as a commit DAG</h1>
+  <p>Each commit is a real paper · formulas &amp; predictions are machine-verified · the great unifications are git&nbsp;merges · gravity and the Standard Model never merge — quantum gravity is the open PR.</p>
+  <div id="legend"></div>
+</header>
+<div id="toolbar">
+  <button id="zfit" title="fit to screen">Fit</button>
+  <button id="z1" title="actual size">1:1</button>
+  <button id="zout" title="zoom out">−</button>
+  <button id="zin" title="zoom in">+</button>
+  <span class="hint">ctrl+scroll to zoom · drag background to pan · click a node to trace its lineage</span>
+</div>
+<div id="wrap"><svg id="edges"></svg><div id="nodes"></div></div>
+<footer>
+  Generated from <code>contributions/*.yaml</code> by <code>visualize.py</code>.
+  Orange-ringed nodes are unmerged branch tips. ⚠ marks the Mercury anomaly recorded as a
+  <code>known_gap</code> at Newton; ✓ marks a numeric prediction confirmed against observation.
+</footer>
+<script id="data" type="application/json">{"nodes": [{"id": "aristotle-physica", "branch": "main", "year": "350 BCE", "sort": -350, "author": "Aristotle", "latex": "v \\propto \\frac{F}{\\rho}", "target": "motion", "regime": "terrestrial, pre-quantitative", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "kepler-1619-third-law", "branch": "main", "year": "1619", "sort": 1619.0, "author": "Johannes Kepler", "latex": "T^2 = \\frac{4\\pi^2 a^3}{G M}", "target": "gravitation", "regime": "two-body, bound orbit", "ok": true, "merge": false, "badges": [{"text": "\u2713 earth period", "kind": "pass"}], "tip": ""}, {"id": "galileo-1638-freefall", "branch": "main", "year": "1638", "sort": 1638.0, "author": "Galileo Galilei", "latex": "d = \\tfrac{1}{2} g t^2", "target": "motion", "regime": "uniform gravitational field, no air resistance", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "newton-1687-gravitation", "branch": "main", "year": "1687", "sort": 1687.510752688172, "author": "Isaac Newton", "latex": "F = G\\,\\frac{m_1 m_2}{r^2}", "target": "gravitation", "regime": "v << c, weak field", "ok": true, "merge": false, "badges": [{"text": "\u26a0 mercury anomalous precession", "kind": "known_gap"}, {"text": "\u2713 earth escape velocity", "kind": "pass"}], "tip": ""}, {"id": "lagrange-1788-mechanics", "branch": "main", "year": "1788", "sort": 1788.0, "author": "Joseph-Louis Lagrange", "latex": "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot q} - \\frac{\\partial L}{\\partial q} = 0", "target": "lagrangian", "regime": "any holonomic system; equivalent to Newtonian mechanics", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "carnot-1824", "branch": "thermo", "year": "1824", "sort": 1824.0, "author": "Sadi Carnot", "latex": "\\eta = 1 - \\frac{T_c}{T_h}", "target": "thermodynamics", "regime": "ideal heat engine efficiency bound", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "clausius-1865", "branch": "thermo", "year": "1865", "sort": 1865.0, "author": "Rudolf Clausius", "latex": "dS = \\frac{\\delta Q_{rev}}{T}", "target": "thermodynamics", "regime": "entropy as a state function; the second law", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "boltzmann-1877", "branch": "thermo", "year": "1877", "sort": 1877.0, "author": "Ludwig Boltzmann", "latex": "S = k_B \\log W", "target": "thermodynamics", "regime": "entropy is the log of microstate count \u2014 statistical mechanics", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "stefan-boltzmann-1879", "branch": "thermo", "year": "1879", "sort": 1879.0, "author": "Josef Stefan", "latex": "j^\\star = \\sigma T^4", "target": "thermodynamics", "regime": "blackbody radiated power scales as the fourth power of temperature", "ok": true, "merge": false, "badges": [{"text": "\u2713 stefan boltzmann constant", "kind": "pass"}], "tip": ""}, {"id": "coulomb-1785", "branch": "electricity", "year": "1785", "sort": 1785.0, "author": "Charles-Augustin de Coulomb", "latex": "F = k_e \\frac{q_1 q_2}{r^2}", "target": "electricity", "regime": "electrostatics, point charges", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "oersted-1820", "branch": "magnetism", "year": "1820", "sort": 1820.0, "author": "Hans Christian Orsted", "latex": "\\nabla \\times \\mathbf{B} \\propto \\mathbf{J}", "target": "magnetism", "regime": "an electric current deflects a compass needle", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "faraday-1831", "branch": "magnetism", "year": "1831", "sort": 1831.0, "author": "Michael Faraday", "latex": "\\mathcal{E} = -\\frac{d\\Phi_B}{dt}", "target": "magnetism", "regime": "a changing magnetic flux induces an EMF", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "maxwell-1865", "branch": "em", "year": "1865", "sort": 1865.0, "author": "James Clerk Maxwell", "latex": "\\nabla\\cdot\\mathbf{E}=\\rho/\\varepsilon_0,\\ \\nabla\\cdot\\mathbf{B}=0,\\ \\nabla\\times\\mathbf{E}=-\\partial_t\\mathbf{B},\\ \\nabla\\times\\mathbf{B}=\\mu_0\\mathbf{J}+\\mu_0\\varepsilon_0\\partial_t\\mathbf{E}", "target": "electromagnetism", "regime": "classical electromagnetism; unifies electricity and magnetism", "ok": true, "merge": true, "badges": [{"text": "\u2713 speed of light", "kind": "pass"}], "tip": ""}, {"id": "wien-1893", "branch": "thermo", "year": "1893", "sort": 1893.0, "author": "Wilhelm Wien", "latex": "\\lambda_{max} T = b", "target": "thermodynamics", "regime": "the blackbody spectrum peaks at a wavelength inversely proportional to temperature", "ok": true, "merge": false, "badges": [{"text": "\u2713 wien displacement constant", "kind": "pass"}], "tip": ""}, {"id": "hamilton-1834-dynamics", "branch": "main", "year": "1834", "sort": 1834.0, "author": "William Rowan Hamilton", "latex": "\\dot q = \\frac{\\partial H}{\\partial p},\\quad \\dot p = -\\frac{\\partial H}{\\partial q}", "target": "hamiltonian", "regime": "phase-space form; equivalent to Lagrangian mechanics", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "einstein-1905-sr-energy", "branch": "main", "year": "1905", "sort": 1905.736559139785, "author": "Albert Einstein", "latex": "E = \\frac{m c^2}{\\sqrt{1 - v^2/c^2}}", "target": "motion", "regime": "all speeds v < c", "ok": true, "merge": true, "badges": [], "tip": ""}, {"id": "planck-1900", "branch": "quantum", "year": "1900", "sort": 1900.9516129032259, "author": "Max Planck", "latex": "E = h\\nu", "target": "quantum", "regime": "blackbody radiation; energy comes in quanta", "ok": true, "merge": true, "badges": [], "tip": ""}, {"id": "bohr-1913", "branch": "quantum", "year": "1913", "sort": 1913.5, "author": "Niels Bohr", "latex": "E_n = -\\frac{m_e e^4}{8\\varepsilon_0^2 h^2 n^2}", "target": "quantum", "regime": "hydrogen energy levels", "ok": true, "merge": false, "badges": [{"text": "\u2713 hydrogen ground state", "kind": "pass"}, {"text": "\u2713 bohr radius", "kind": "pass"}, {"text": "\u2713 rydberg constant", "kind": "pass"}], "tip": ""}, {"id": "de-broglie-1924", "branch": "quantum", "year": "1924", "sort": 1924.0, "author": "Louis de Broglie", "latex": "\\lambda = \\frac{h}{p}", "target": "quantum", "regime": "matter waves", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "schrodinger-1926", "branch": "quantum", "year": "1926", "sort": 1926.0, "author": "Erwin Schrodinger", "latex": "i\\hbar\\,\\partial_t\\psi = \\hat{H}\\psi", "target": "quantum", "regime": "non-relativistic quantum mechanics", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "heisenberg-1927", "branch": "quantum", "year": "1927", "sort": 1927.0, "author": "Werner Heisenberg", "latex": "\\Delta x\\,\\Delta p \\geq \\hbar/2", "target": "quantum", "regime": "fundamental limit on simultaneous position/momentum knowledge", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "fermi-1933", "branch": "weak", "year": "1933", "sort": 1933.0, "author": "Enrico Fermi", "latex": "\\mathcal{L} = G_F (\\bar{p}n)(\\bar{e}\\nu)", "target": "weak", "regime": "beta decay; the weak interaction", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "noether-1918", "branch": "symmetry", "year": "1918", "sort": 1918.0, "author": "Emmy Noether", "latex": "\\text{symmetry} \\Leftrightarrow \\text{conservation law}", "target": "symmetry", "regime": "every differentiable symmetry yields a conserved quantity", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "dirac-1928", "branch": "quantum", "year": "1928", "sort": 1928.0, "author": "Paul Dirac", "latex": "(i\\gamma^\\mu \\partial_\\mu - m)\\psi = 0", "target": "quantum", "regime": "relativistic electron; merges quantum mechanics and special relativity", "ok": true, "merge": true, "badges": [{"text": "\u2713 positron mass", "kind": "pass"}], "tip": ""}, {"id": "compton-1923", "branch": "quantum", "year": "1923", "sort": 1923.0, "author": "Arthur Compton", "latex": "\\Delta\\lambda = \\frac{h}{m_e c}(1-\\cos\\theta)", "target": "quantum", "regime": "X-rays scatter off electrons like particles \u2014 photons carry momentum", "ok": true, "merge": false, "badges": [{"text": "\u2713 compton wavelength", "kind": "pass"}], "tip": ""}, {"id": "einstein-1915-gr", "branch": "main", "year": "1915", "sort": 1915.8978494623657, "author": "Albert Einstein", "latex": "G_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}", "target": "gravitation", "regime": "all regimes tested to date; strong-field, relativistic", "ok": true, "merge": false, "badges": [{"text": "\u2713 mercury anomalous precession", "kind": "pass"}, {"text": "\u2713 light deflection", "kind": "pass"}], "tip": ""}, {"id": "schwarzschild-1916", "branch": "main", "year": "1916", "sort": 1916.0, "author": "Karl Schwarzschild", "latex": "r_s = \\frac{2 G M}{c^2}", "target": "black_holes", "regime": "exact spherically-symmetric vacuum solution of GR; the event horizon", "ok": true, "merge": false, "badges": [{"text": "\u2713 schwarzschild radius sun", "kind": "pass"}], "tip": ""}, {"id": "eddington-1919-eclipse", "branch": "main", "year": "1919", "sort": 1919.8467741935483, "author": "Arthur Eddington", "latex": "G_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}", "target": "gravitation", "regime": "observational confirmation of GR light bending", "ok": true, "merge": false, "badges": [{"text": "\u2713 light deflection", "kind": "pass"}], "tip": ""}, {"id": "lemaitre-1927", "branch": "main", "year": "1927", "sort": 1927.0, "author": "Georges Lemaitre", "latex": "\\dot a/a = H,\\quad \\text{expanding universe}", "target": "cosmology", "regime": "homogeneous expanding cosmology from GR (the 'primeval atom')", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "hubble-1929", "branch": "main", "year": "1929", "sort": 1929.0, "author": "Edwin Hubble", "latex": "v = H_0 d", "target": "cosmology", "regime": "galaxies recede at velocity proportional to distance \u2014 observational confirmation of expansion", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "qed-1948", "branch": "qft", "year": "1948", "sort": 1948.0, "author": "Richard Feynman", "latex": "\\mathcal{L}_{QED} = \\bar{\\psi}(i\\gamma^\\mu D_\\mu - m)\\psi - \\tfrac{1}{4}F_{\\mu\\nu}F^{\\mu\\nu}", "target": "quantum_field_theory", "regime": "relativistic quantum field theory of electromagnetism", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "yang-mills-1954", "branch": "gauge", "year": "1954", "sort": 1954.0, "author": "Yang and Mills", "latex": "F_{\\mu\\nu}^a = \\partial_\\mu A_\\nu^a - \\partial_\\nu A_\\mu^a + g f^{abc} A_\\mu^b A_\\nu^c", "target": "gauge_theory", "regime": "non-abelian gauge theory \u2014 the mathematical backbone of the Standard Model", "ok": true, "merge": true, "badges": [], "tip": ""}, {"id": "higgs-1964", "branch": "qft", "year": "1964", "sort": 1964.0, "author": "Peter Higgs", "latex": "\\langle\\phi\\rangle \\neq 0 \\Rightarrow m_W, m_Z \\neq 0", "target": "quantum_field_theory", "regime": "spontaneous symmetry breaking gives gauge bosons mass (boson found 2012)", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "electroweak-1967", "branch": "qft", "year": "1967", "sort": 1967.0, "author": "Steven Weinberg", "latex": "SU(2)_L \\times U(1)_Y", "target": "quantum_field_theory", "regime": "unifies electromagnetism and the weak force above ~100 GeV", "ok": true, "merge": true, "badges": [], "tip": ""}, {"id": "gell-mann-1964", "branch": "strong", "year": "1964", "sort": 1964.0, "author": "Murray Gell-Mann", "latex": "p = uud,\\ n = udd", "target": "strong", "regime": "hadrons are made of quarks", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "qcd-1973", "branch": "strong", "year": "1973", "sort": 1973.0, "author": "Gross, Wilczek, Politzer", "latex": "\\mathcal{L}_{QCD},\\ SU(3)_c", "target": "strong", "regime": "asymptotic freedom; the strong force as SU(3) gauge theory", "ok": true, "merge": false, "badges": [], "tip": ""}, {"id": "standard-model-1975", "branch": "qft", "year": "1975", "sort": 1975.0, "author": "The Standard Model", "latex": "SU(3)_c \\times SU(2)_L \\times U(1)_Y", "target": "quantum_field_theory", "regime": "all known particles and forces EXCEPT gravity", "ok": true, "merge": true, "badges": [], "tip": "STANDARD MODEL \u2014 unmerged"}, {"id": "ligo-2015", "branch": "main", "year": "2015", "sort": 2015.7016129032259, "author": "LIGO Collaboration", "latex": "h \\sim 10^{-21}\\ \\text{strain (GW150914)}", "target": "gravitational_waves", "regime": "direct detection of gravitational waves from a black-hole merger", "ok": true, "merge": false, "badges": [], "tip": "GRAVITY \u2014 unmerged"}, {"id": "string-theory-1984", "branch": "string-theory", "year": "1984", "sort": 1984.0, "author": "Green and Schwarz", "latex": "\\text{1D strings in 10D; includes a graviton}", "target": "quantum_gravity", "regime": "candidate quantum theory of gravity \u2014 mathematically rich, experimentally unconfirmed", "ok": true, "merge": false, "badges": [], "tip": "quantum-gravity draft"}, {"id": "loop-quantum-gravity-1994", "branch": "loop-quantum-gravity", "year": "1994", "sort": 1994.0, "author": "Rovelli and Smolin", "latex": "\\text{quantized spacetime; spin networks}", "target": "quantum_gravity", "regime": "candidate quantum theory of gravity by quantizing spacetime itself", "ok": true, "merge": false, "badges": [], "tip": "quantum-gravity draft"}], "edges": [{"child": "kepler-1619-third-law", "parent": "aristotle-physica", "merge": false}, {"child": "galileo-1638-freefall", "parent": "kepler-1619-third-law", "merge": false}, {"child": "newton-1687-gravitation", "parent": "galileo-1638-freefall", "merge": false}, {"child": "lagrange-1788-mechanics", "parent": "newton-1687-gravitation", "merge": false}, {"child": "carnot-1824", "parent": "aristotle-physica", "merge": false}, {"child": "clausius-1865", "parent": "carnot-1824", "merge": false}, {"child": "boltzmann-1877", "parent": "clausius-1865", "merge": false}, {"child": "stefan-boltzmann-1879", "parent": "boltzmann-1877", "merge": false}, {"child": "coulomb-1785", "parent": "aristotle-physica", "merge": false}, {"child": "oersted-1820", "parent": "aristotle-physica", "merge": false}, {"child": "faraday-1831", "parent": "oersted-1820", "merge": false}, {"child": "maxwell-1865", "parent": "coulomb-1785", "merge": false}, {"child": "maxwell-1865", "parent": "faraday-1831", "merge": true}, {"child": "wien-1893", "parent": "stefan-boltzmann-1879", "merge": false}, {"child": "hamilton-1834-dynamics", "parent": "lagrange-1788-mechanics", "merge": false}, {"child": "einstein-1905-sr-energy", "parent": "hamilton-1834-dynamics", "merge": false}, {"child": "einstein-1905-sr-energy", "parent": "maxwell-1865", "merge": true}, {"child": "planck-1900", "parent": "maxwell-1865", "merge": false}, {"child": "planck-1900", "parent": "wien-1893", "merge": true}, {"child": "bohr-1913", "parent": "planck-1900", "merge": false}, {"child": "de-broglie-1924", "parent": "bohr-1913", "merge": false}, {"child": "schrodinger-1926", "parent": "de-broglie-1924", "merge": false}, {"child": "heisenberg-1927", "parent": "schrodinger-1926", "merge": false}, {"child": "fermi-1933", "parent": "heisenberg-1927", "merge": false}, {"child": "noether-1918", "parent": "hamilton-1834-dynamics", "merge": false}, {"child": "dirac-1928", "parent": "heisenberg-1927", "merge": false}, {"child": "dirac-1928", "parent": "einstein-1905-sr-energy", "merge": true}, {"child": "compton-1923", "parent": "bohr-1913", "merge": false}, {"child": "einstein-1915-gr", "parent": "einstein-1905-sr-energy", "merge": false}, {"child": "schwarzschild-1916", "parent": "einstein-1915-gr", "merge": false}, {"child": "eddington-1919-eclipse", "parent": "schwarzschild-1916", "merge": false}, {"child": "lemaitre-1927", "parent": "eddington-1919-eclipse", "merge": false}, {"child": "hubble-1929", "parent": "lemaitre-1927", "merge": false}, {"child": "qed-1948", "parent": "dirac-1928", "merge": false}, {"child": "yang-mills-1954", "parent": "noether-1918", "merge": false}, {"child": "yang-mills-1954", "parent": "qed-1948", "merge": true}, {"child": "higgs-1964", "parent": "yang-mills-1954", "merge": false}, {"child": "electroweak-1967", "parent": "higgs-1964", "merge": false}, {"child": "electroweak-1967", "parent": "fermi-1933", "merge": true}, {"child": "gell-mann-1964", "parent": "heisenberg-1927", "merge": false}, {"child": "qcd-1973", "parent": "gell-mann-1964", "merge": false}, {"child": "standard-model-1975", "parent": "electroweak-1967", "merge": false}, {"child": "standard-model-1975", "parent": "qcd-1973", "merge": true}, {"child": "ligo-2015", "parent": "hubble-1929", "merge": false}, {"child": "string-theory-1984", "parent": "standard-model-1975", "merge": false}, {"child": "loop-quantum-gravity-1994", "parent": "einstein-1915-gr", "merge": false}], "branches": ["main", "thermo", "electricity", "magnetism", "em", "symmetry", "quantum", "weak", "gauge", "strong", "qft", "string-theory", "loop-quantum-gravity"], "colors": {"main": "#e6b800", "thermo": "#e2574c", "electricity": "#4fc3f7", "magnetism": "#7e57c2", "em": "#29b6f6", "symmetry": "#aed581", "quantum": "#26c6da", "weak": "#ec407a", "gauge": "#8d6e63", "strong": "#ff7043", "qft": "#66bb6a", "string-theory": "#bdbdbd", "loop-quantum-gravity": "#9e9e9e"}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const COLW = 340, ROW = 156, PADX = 40, PADY = 70, NODE_W = 300;
+const order = DATA.branches;
+const colX = {}; order.forEach((b,i)=> colX[b] = PADX + i*COLW + NODE_W/2);
+
+// chronological rows (oldest first)
+const nodes = DATA.nodes.slice().sort((a,b)=> a.sort - b.sort);
+const yOf = {}; nodes.forEach((n,i)=> yOf[n.id] = PADY + i*ROW);
+const xOf = {}; nodes.forEach(n=> xOf[n.id] = colX[n.branch]);
+
+const W = PADX*2 + (order.length-1)*COLW + NODE_W;
+const H = PADY + nodes.length*ROW + 40;
+const wrap = document.getElementById('wrap');
+wrap.style.width = W+'px'; wrap.style.height = H+'px';
+// the header is fixed (stays put on horizontal scroll), so push the canvas below it
+const headerEl = document.querySelector('header');
+function fitHeader(){ wrap.style.marginTop = headerEl.offsetHeight + 'px'; }
+fitHeader(); window.addEventListener('resize', fitHeader);
+const svg = document.getElementById('edges');
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+svg.style.height = H+'px';
+
+// legend
+const legend = document.getElementById('legend');
+order.forEach(b=>{
+  const s=document.createElement('span');
+  s.innerHTML = `<i style="background:${DATA.colors[b]}"></i>${b}`;
+  legend.appendChild(s);
+});
+
+// edges
+for (const e of DATA.edges) {
+  if (!(e.child in xOf) || !(e.parent in xOf)) continue;
+  const x1=xOf[e.child], y1=yOf[e.child], x2=xOf[e.parent], y2=yOf[e.parent];
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const my=(y1+y2)/2;
+  p.setAttribute('d', `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`);
+  p.setAttribute('fill','none');
+  p.setAttribute('stroke', e.merge ? '#a371f7' : (DATA.colors[DATA.nodes.find(n=>n.id===e.child).branch]||'#888'));
+  p.setAttribute('stroke-width', e.merge ? 2.4 : 1.8);
+  if (e.merge) p.setAttribute('stroke-dasharray','5 4');
+  p.setAttribute('opacity', .8);
+  p.dataset.child = e.child; p.dataset.parent = e.parent;
+  svg.appendChild(p);
+}
+
+// nodes
+const host=document.getElementById('nodes');
+for (const n of nodes) {
+  const d=document.createElement('div');
+  d.dataset.id = n.id;
+  d.className='node'+(n.tip?' tip':'')+((n.branch==='string-theory'||n.branch==='loop-quantum-gravity')?' draft':'');
+  d.style.left=(xOf[n.id]-NODE_W/2)+'px'; d.style.top=yOf[n.id]+'px';
+  d.style.borderLeftColor=DATA.colors[n.branch]||'#888';
+  const tip = n.tip ? `<span class="tiplabel" style="background:${DATA.colors[n.branch]}22;color:${DATA.colors[n.branch]}">${n.tip}</span>` : '';
+  const badges = (n.merge?`<span class="badge merge">⊕ merge</span>`:'')
+    + n.badges.map(b=>`<span class="badge ${b.kind}">${b.text}</span>`).join('');
+  d.innerHTML =
+    `<div class="hd"><span class="yr">${n.year}</span><span class="who">${n.author}</span>`
+    + `<span class="tgt">${n.target}.tex</span></div>`
+    + `<div class="formula" data-tex="${encodeURIComponent(n.latex)}"></div>`
+    + `<div class="regime">${n.regime}</div>`
+    + (badges||tip?`<div class="meta">${badges}${tip}</div>`:'');
+  host.appendChild(d);
+}
+
+function renderMath(){
+  document.querySelectorAll('.formula').forEach(el=>{
+    const tex=decodeURIComponent(el.getAttribute('data-tex'));
+    try { katex.render(tex, el, {throwOnError:false, displayMode:false}); }
+    catch(e){ el.textContent = tex; }
+  });
+}
+if (window.katex) renderMath(); else window.addEventListener('load', renderMath);
+
+// drag-to-pan: dragging the background scrolls the canvas; nodes stay interactive
+let pan = null, panMoved = false;
+wrap.addEventListener('mousedown', ev => {
+  if (ev.button !== 0 || ev.target.closest('.node')) return;
+  pan = {x: ev.clientX, y: ev.clientY, sx: window.scrollX, sy: window.scrollY};
+  panMoved = false; wrap.classList.add('panning'); ev.preventDefault();
+});
+window.addEventListener('mousemove', ev => {
+  if (!pan) return;
+  if (Math.abs(ev.clientX-pan.x) + Math.abs(ev.clientY-pan.y) > 3) panMoved = true;
+  window.scrollTo(pan.sx - (ev.clientX - pan.x), pan.sy - (ev.clientY - pan.y));
+});
+window.addEventListener('mouseup', () => { pan = null; wrap.classList.remove('panning'); });
+
+// click a node -> trace its lineage (ancestors + descendants); click background clears
+const parentsOf = {}, childrenOf = {};
+DATA.nodes.forEach(n => { parentsOf[n.id] = []; childrenOf[n.id] = []; });
+DATA.edges.forEach(e => { parentsOf[e.child].push(e.parent); childrenOf[e.parent].push(e.child); });
+function reach(id, map) {
+  const seen = new Set(), st = [id];
+  while (st.length) { const x = st.pop(); for (const y of (map[x]||[])) if (!seen.has(y)) { seen.add(y); st.push(y); } }
+  return seen;
+}
+function highlight(id) {
+  const S = new Set([id]);
+  reach(id, parentsOf).forEach(x => S.add(x));
+  reach(id, childrenOf).forEach(x => S.add(x));
+  document.querySelectorAll('.node').forEach(el => el.style.opacity = S.has(el.dataset.id) ? '1' : '0.1');
+  svg.querySelectorAll('path').forEach(p =>
+    p.setAttribute('opacity', (S.has(p.dataset.child) && S.has(p.dataset.parent)) ? '0.95' : '0.04'));
+}
+function clearHighlight() {
+  document.querySelectorAll('.node').forEach(el => el.style.opacity = '1');
+  svg.querySelectorAll('path').forEach(p => p.setAttribute('opacity', '0.8'));
+}
+document.querySelectorAll('.node').forEach(el =>
+  el.addEventListener('click', ev => { ev.stopPropagation(); highlight(el.dataset.id); }));
+document.addEventListener('click', () => { if (panMoved) { panMoved = false; return; } clearHighlight(); });
+
+// zoom (uses CSS zoom so the scroll area scales): buttons + ctrl/cmd+wheel
+let z = 1;
+function setZoom(nz) { z = Math.max(0.12, Math.min(2.2, nz)); wrap.style.zoom = z; }
+function fit() {
+  const vw = window.innerWidth - 40, vh = window.innerHeight - headerEl.offsetHeight - 40;
+  setZoom(Math.min(vw / W, vh / H)); window.scrollTo(0, 0);
+}
+document.getElementById('zfit').onclick = fit;
+document.getElementById('z1').onclick = () => setZoom(1);
+document.getElementById('zin').onclick = () => setZoom(z * 1.2);
+document.getElementById('zout').onclick = () => setZoom(z / 1.2);
+window.addEventListener('wheel', ev => {
+  if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); setZoom(z * (ev.deltaY < 0 ? 1.1 : 0.9)); }
+}, {passive: false});
+</script>
+</body>
+</html>
