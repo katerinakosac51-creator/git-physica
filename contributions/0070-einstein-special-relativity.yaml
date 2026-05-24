@@ -1,0 +1,26 @@
+id: einstein-1905-sr-energy
+seq: 70
+author: { name: Albert Einstein, email: einstein@bern.example }
+date: "1905-09-27"
+citation:
+  reference: "Einstein, A. (1905). Ist die Tragheit eines Korpers von seinem Energieinhalt abhangig? Annalen der Physik 18:639."
+  doi: "10.1002/andp.19053231314"
+  url: null
+target: motion
+formula:
+  latex: "E = \\frac{m c^2}{\\sqrt{1 - v^2/c^2}}"
+  sympy: "m*c**2/sqrt(1 - v**2/c**2)"
+  dimensions: "M L^2 T^-2"
+  symbols: [m, c, v]
+supersedes: [galileo-1638-freefall]
+reduces_to:
+  target: galileo-1638-freefall
+  method: series
+  params: { expr: "m*c**2/sqrt(1 - v**2/c**2)", var: v, point: 0, order: 3 }
+  expect: "m*c**2 + m*v**2/2"
+regime: "all speeds v < c"
+predictions: []
+narrative: >
+  Relativistic energy. Expanded for small v it recovers the rest energy plus the
+  classical kinetic term one-half m v squared — Newtonian mechanics as the
+  low-speed limit.

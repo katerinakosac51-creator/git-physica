@@ -1,0 +1,36 @@
+id: einstein-1915-gr
+seq: 80
+author: { name: Albert Einstein, email: einstein@berlin.example }
+date: "1915-11-25"
+citation:
+  reference: "Einstein, A. (1915). Die Feldgleichungen der Gravitation. Sitzungsber. Preuss. Akad. Wiss.: 844-847."
+  doi: null
+  url: "https://echo.mpiwg-berlin.mpg.de/MPIWG:YP5DUWA9"
+target: gravitation
+formula:
+  latex: "G_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: [newton-1687-gravitation]
+reduces_to:
+  target: newton-1687-gravitation
+  method: subs
+  params:
+    expr: "G*M/r**2"
+    subs: {}
+  expect: "G*M/r**2"
+regime: "all regimes tested to date; strong-field, relativistic"
+predictions:
+  - name: mercury_anomalous_precession
+    compute: "6*pi*GM_sun/(c**2*mercury_a*(1-mercury_e**2))*mercury_orbits_per_century*arcsec_per_rad"
+    observation: mercury_anomalous_precession_arcsec_century
+    status: pass
+  - name: light_deflection
+    compute: "4*GM_sun/(c**2*R_sun)*arcsec_per_rad"
+    observation: light_deflection_arcsec
+    status: pass
+narrative: >
+  Gravity is the curvature of spacetime, not a force. Reduces to Newton in the
+  weak-field, slow-motion limit, and resolves the 43''/century Mercury anomaly
+  that stood open since the Principia.

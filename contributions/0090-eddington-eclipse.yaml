@@ -1,0 +1,26 @@
+id: eddington-1919-eclipse
+seq: 90
+author: { name: Arthur Eddington, email: eddington@cambridge.example }
+date: "1919-11-06"
+citation:
+  reference: "Dyson, F. W., Eddington, A. S., Davidson, C. (1920). A Determination of the Deflection of Light by the Sun's Gravitational Field. Phil. Trans. R. Soc. A 220:291."
+  doi: "10.1098/rsta.1920.0009"
+  url: null
+target: gravitation
+formula:
+  latex: "G_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: []
+reduces_to: null
+regime: "observational confirmation of GR light bending"
+predictions:
+  - name: light_deflection
+    compute: "4*GM_sun/(c**2*R_sun)*arcsec_per_rad"
+    observation: light_deflection_arcsec
+    status: pass
+narrative: >
+  The 1919 solar-eclipse expeditions measure starlight deflection at the solar
+  limb at about 1.75 arcsec, matching GR (twice the Newtonian value) and
+  confirming the theory observationally.
