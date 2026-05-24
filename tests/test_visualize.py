@@ -44,3 +44,14 @@ def test_render_embeds_data_and_loads_katex():
     assert "katex.min.js" in html
     blob = re.search(r'<script id="data"[^>]*>(.*?)</script>', html, re.S).group(1)
     assert json.loads(blob)["nodes"]
+
+
+def test_dot_renders_all_nodes_with_merge_diamonds():
+    from visualize_dot import render_dot
+    m = _model()
+    dot = render_dot(m)
+    assert dot.startswith("digraph")
+    for n in m["nodes"]:
+        assert f'"{n["id"]}"' in dot
+    assert "diamond" in dot          # unifications drawn as diamonds
+    assert "peripheries=2" in dot    # unmerged tips highlighted
