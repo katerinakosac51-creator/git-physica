@@ -127,8 +127,8 @@ _HTML = r"""<!doctype html>
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-  header { padding:22px 28px 14px; border-bottom:1px solid var(--line); position:sticky; top:0;
-           background:linear-gradient(#0d1117,#0d1117f0); backdrop-filter:blur(4px); z-index:5; }
+  header { padding:22px 28px 14px; border-bottom:1px solid var(--line); position:fixed; top:0;
+           left:0; right:0; background:#0d1117; z-index:5; }
   h1 { margin:0 0 4px; font-size:21px; letter-spacing:.2px; }
   h1 .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#58a6ff; }
   header p { margin:0; color:var(--muted); font-size:13px; }
@@ -194,6 +194,10 @@ const W = PADX*2 + (order.length-1)*COLW + NODE_W;
 const H = PADY + nodes.length*ROW + 40;
 const wrap = document.getElementById('wrap');
 wrap.style.width = W+'px'; wrap.style.height = H+'px';
+// the header is fixed (stays put on horizontal scroll), so push the canvas below it
+const headerEl = document.querySelector('header');
+function fitHeader(){ wrap.style.marginTop = headerEl.offsetHeight + 'px'; }
+fitHeader(); window.addEventListener('resize', fitHeader);
 const svg = document.getElementById('edges');
 svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 svg.style.height = H+'px';
