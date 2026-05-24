@@ -16,6 +16,21 @@ machine-verified** (dimensions, limiting cases, numerical predictions).
     git -C build/showcase show <commit>         # a paper, as a diff
     cat build/showcase/TIMELINE.md              # full dated timeline + formulas
 
+## The unification DAG
+
+Beyond the gravitation line, the history branches into the other pillars of
+physics, joined by **real git merge commits** at each historic unification:
+
+    git -C build/showcase log --all --graph --oneline
+
+- electricity (Coulomb) + magnetism (Ørsted, Faraday) ──merge──► **Maxwell** (predicts c = 1/√(μ₀ε₀))
+- mechanics + electromagnetism ──merge──► **special relativity**
+- relativity + quantum (Planck→Bohr→Schrödinger→Heisenberg) ──merge──► **QED**
+- QED + weak (Fermi) ──merge──► **electroweak**; + strong (Gell-Mann→QCD) ──merge──► **Standard Model**
+
+**Gravity (GR) and the Standard Model are left as two unmerged branches** — quantum
+gravity is the merge nobody has been able to make. That open state is asserted by a test.
+
 ## A note on dates
 
 git cannot represent pre-1970 dates in its date column (they are negative Unix

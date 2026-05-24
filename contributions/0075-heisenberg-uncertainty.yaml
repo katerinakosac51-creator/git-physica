@@ -1,0 +1,13 @@
+id: heisenberg-1927
+seq: 75
+author: { name: Werner Heisenberg, email: heisenberg@leipzig.example }
+date: "1927-01-01"
+citation: { reference: "Heisenberg, W. (1927). Uber den anschaulichen Inhalt der quantentheoretischen Kinematik und Mechanik. Z. Phys. 43:172.", doi: "10.1007/BF01397280", url: null }
+target: quantum
+branch: quantum
+formula: { latex: "\\Delta x\\,\\Delta p \\geq \\hbar/2", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "fundamental limit on simultaneous position/momentum knowledge"
+predictions: []
+narrative: "Position and momentum cannot both be sharp: Delta x Delta p >= hbar/2."

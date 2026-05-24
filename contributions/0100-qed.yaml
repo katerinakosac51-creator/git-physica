@@ -1,0 +1,14 @@
+id: qed-1948
+seq: 100
+author: { name: Richard Feynman, email: feynman@cornell.example }
+date: "1948-01-01"
+citation: { reference: "Feynman, R. P.; Schwinger, J.; Tomonaga, S. (1948). Quantum electrodynamics.", doi: null, url: null }
+target: quantum_field_theory
+branch: qft
+parents: [einstein-1905-sr-energy, heisenberg-1927]
+formula: { latex: "\\mathcal{L}_{QED} = \\bar{\\psi}(i\\gamma^\\mu D_\\mu - m)\\psi - \\tfrac{1}{4}F_{\\mu\\nu}F^{\\mu\\nu}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "relativistic quantum field theory of electromagnetism"
+predictions: []
+narrative: "QED merges quantum mechanics with special relativity and electromagnetism — the most precisely tested theory in physics. A merge of the relativity and quantum branches."

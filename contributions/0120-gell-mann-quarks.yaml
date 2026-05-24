@@ -1,0 +1,14 @@
+id: gell-mann-1964
+seq: 120
+author: { name: Murray Gell-Mann, email: gellmann@caltech.example }
+date: "1964-01-01"
+citation: { reference: "Gell-Mann, M. (1964). A Schematic Model of Baryons and Mesons. Phys. Lett. 8:214.", doi: "10.1016/S0031-9163(64)92001-3", url: null }
+target: strong
+branch: strong
+parents: [heisenberg-1927]
+formula: { latex: "p = uud,\\ n = udd", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "hadrons are made of quarks"
+predictions: []
+narrative: "Protons and neutrons are built from quarks — the substructure underlying the strong force."

@@ -1,0 +1,13 @@
+id: schrodinger-1926
+seq: 74
+author: { name: Erwin Schrodinger, email: schrodinger@zurich.example }
+date: "1926-01-01"
+citation: { reference: "Schrodinger, E. (1926). Quantisierung als Eigenwertproblem. Annalen der Physik 384:361.", doi: "10.1002/andp.19263840404", url: null }
+target: quantum
+branch: quantum
+formula: { latex: "i\\hbar\\,\\partial_t\\psi = \\hat{H}\\psi", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: [bohr-1913]
+reduces_to: null
+regime: "non-relativistic quantum mechanics"
+predictions: []
+narrative: "The wavefunction evolves by a wave equation — quantum mechanics as continuous dynamics, superseding Bohr's ad hoc orbits."

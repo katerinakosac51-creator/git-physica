@@ -1,0 +1,14 @@
+id: standard-model-1975
+seq: 130
+author: { name: The Standard Model, email: sm@cern.example }
+date: "1975-01-01"
+citation: { reference: "Glashow-Weinberg-Salam electroweak theory combined with QCD (c. 1975)." , doi: null, url: null }
+target: quantum_field_theory
+branch: qft
+parents: [electroweak-1967, qcd-1973]
+formula: { latex: "SU(3)_c \\times SU(2)_L \\times U(1)_Y", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "all known particles and forces EXCEPT gravity"
+predictions: []
+narrative: "The Standard Model: electroweak and strong forces unified into SU(3)xSU(2)xU(1). It contains every known force except gravity — which remains on its own unmerged branch (GR). Quantum gravity is the open merge."

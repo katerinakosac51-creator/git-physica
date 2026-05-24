@@ -1,0 +1,14 @@
+id: fermi-1933
+seq: 76
+author: { name: Enrico Fermi, email: fermi@rome.example }
+date: "1933-01-01"
+citation: { reference: "Fermi, E. (1934). Versuch einer Theorie der beta-Strahlen. Z. Phys. 88:161.", doi: "10.1007/BF01351864", url: null }
+target: weak
+branch: weak
+parents: [heisenberg-1927]
+formula: { latex: "\\mathcal{L} = G_F (\\bar{p}n)(\\bar{e}\\nu)", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "beta decay; the weak interaction"
+predictions: []
+narrative: "Beta decay as a new fundamental force — the weak interaction, branching off quantum theory."

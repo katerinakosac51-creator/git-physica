@@ -1,0 +1,13 @@
+id: qcd-1973
+seq: 121
+author: { name: "Gross, Wilczek, Politzer", email: qcd@princeton.example }
+date: "1973-01-01"
+citation: { reference: "Gross, D.; Wilczek, F.; Politzer, H. D. (1973). Asymptotic freedom. Phys. Rev. Lett. 30:1343, 1346.", doi: null, url: null }
+target: strong
+branch: strong
+formula: { latex: "\\mathcal{L}_{QCD},\\ SU(3)_c", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: [gell-mann-1964]
+reduces_to: null
+regime: "asymptotic freedom; the strong force as SU(3) gauge theory"
+predictions: []
+narrative: "Quantum chromodynamics: the strong force as an SU(3) gauge theory with asymptotic freedom."

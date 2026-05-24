@@ -1,7 +1,7 @@
 id: aristotle-physica
 seq: 10
 author: { name: Aristotle, email: aristotle@lyceum.example }
-date: "0350-01-01"
+date: "350 BCE"
 citation:
   reference: "Aristotle (c. 350 BCE). Physica."
   doi: null

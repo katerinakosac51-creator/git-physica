@@ -1,0 +1,13 @@
+id: de-broglie-1924
+seq: 73
+author: { name: Louis de Broglie, email: debroglie@paris.example }
+date: "1924-01-01"
+citation: { reference: "de Broglie, L. (1924). Recherches sur la theorie des quanta. PhD thesis, Paris.", doi: null, url: null }
+target: quantum
+branch: quantum
+formula: { latex: "\\lambda = \\frac{h}{p}", sympy: "h/p", dimensions: "L", symbols: [h, p] }
+supersedes: []
+reduces_to: null
+regime: "matter waves"
+predictions: []
+narrative: "Matter has a wavelength lambda = h/p — particles are waves too."

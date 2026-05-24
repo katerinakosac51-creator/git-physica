@@ -1,0 +1,17 @@
+id: bohr-1913
+seq: 72
+author: { name: Niels Bohr, email: bohr@copenhagen.example }
+date: "1913-07-01"
+citation: { reference: "Bohr, N. (1913). On the Constitution of Atoms and Molecules. Phil. Mag. 26:1.", doi: "10.1080/14786441308634955", url: null }
+target: quantum
+branch: quantum
+formula: { latex: "E_n = -\\frac{m_e e^4}{8\\varepsilon_0^2 h^2 n^2}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "hydrogen energy levels"
+predictions:
+  - name: hydrogen_ground_state
+    compute: "-m_e*elem_charge**3/(8*eps0**2*planck_h**2)"
+    observation: hydrogen_ground_state_eV
+    status: pass
+narrative: "Quantized orbits give the hydrogen spectrum; the ground state sits at -13.6 eV, computed here from first constants."

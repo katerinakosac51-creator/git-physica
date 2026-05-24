@@ -1,0 +1,14 @@
+id: planck-1900
+seq: 71
+author: { name: Max Planck, email: planck@berlin.example }
+date: "1900-12-14"
+citation: { reference: "Planck, M. (1900). Zur Theorie des Gesetzes der Energieverteilung im Normalspektrum. Verh. Dtsch. Phys. Ges. 2:237.", doi: null, url: null }
+target: quantum
+branch: quantum
+parents: [maxwell-1865]
+formula: { latex: "E = h\\nu", sympy: "h*nu", dimensions: "M L^2 T^-2", symbols: [h, nu] }
+supersedes: []
+reduces_to: null
+regime: "blackbody radiation; energy comes in quanta"
+predictions: []
+narrative: "Energy is emitted in discrete quanta E = h nu — the reluctant birth of the quantum, forced by the blackbody spectrum."

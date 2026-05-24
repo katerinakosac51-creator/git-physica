@@ -13,6 +13,7 @@ formula:
   dimensions: "M L^2 T^-2"
   symbols: [m, c, v]
 supersedes: [galileo-1638-freefall]
+parents: [hamilton-1834-dynamics, maxwell-1865]
 reduces_to:
   target: galileo-1638-freefall
   method: series
