@@ -1,0 +1,25 @@
+id: kepler-1619-third-law
+seq: 30
+author: { name: Johannes Kepler, email: kepler@prague.example }
+date: "1619-01-01"
+citation:
+  reference: "Kepler, J. (1619). Harmonices Mundi, Book V."
+  doi: null
+  url: "https://archive.org/details/ioanniskepplerih00kepl"
+target: gravitation
+formula:
+  latex: "T^2 = \\frac{4\\pi^2 a^3}{G M}"
+  sympy: "4*pi**2*a**3/(G*M)"
+  dimensions: "T^2"
+  symbols: [pi, a, G, M]
+supersedes: []
+reduces_to: null
+regime: "two-body, bound orbit"
+predictions:
+  - name: earth_period
+    compute: "sqrt(4*pi**2*earth_a**3/GM_sun)"
+    observation: earth_period
+    status: pass
+narrative: >
+  The square of a planet's orbital period is proportional to the cube of its
+  semi-major axis (stated here in its later Newtonian constant form).

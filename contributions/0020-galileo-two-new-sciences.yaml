@@ -1,0 +1,21 @@
+id: galileo-1638-freefall
+seq: 20
+author: { name: Galileo Galilei, email: galileo@padua.example }
+date: "1638-01-01"
+citation:
+  reference: "Galilei, G. (1638). Discorsi e dimostrazioni matematiche."
+  doi: null
+  url: "https://archive.org/details/dialoguesconcer00galigoog"
+target: motion
+formula:
+  latex: "d = \\tfrac{1}{2} g t^2"
+  sympy: "g*t**2/2"
+  dimensions: "L"
+  symbols: [g, t]
+supersedes: [aristotle-physica]
+reduces_to: null
+regime: "uniform gravitational field, no air resistance"
+predictions: []
+narrative: >
+  Distance fallen grows as the square of elapsed time: motion is uniformly
+  accelerated, independent of mass. Overturns the Aristotelian account.

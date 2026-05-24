@@ -1,0 +1,23 @@
+id: aristotle-physica
+seq: 10
+author: { name: Aristotle, email: aristotle@lyceum.example }
+date: "0350-01-01"
+citation:
+  reference: "Aristotle (c. 350 BCE). Physica."
+  doi: null
+  url: "https://classics.mit.edu/Aristotle/physics.html"
+target: motion
+formula:
+  latex: "v \\propto \\frac{F}{\\rho}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: []
+reduces_to: null
+regime: "terrestrial, pre-quantitative"
+predictions: []
+narrative: >
+  Motion requires a mover; speed is proportional to force and inversely to the
+  resistance of the medium. Qualitative and later overturned, but the first
+  systematic account of motion. Recorded structurally (its claim is shown in the
+  LaTeX, not numerically verified) because it is not a quantitative law.
