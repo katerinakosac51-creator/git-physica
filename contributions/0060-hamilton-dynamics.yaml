@@ -1,0 +1,22 @@
+id: hamilton-1834-dynamics
+seq: 60
+author: { name: William Rowan Hamilton, email: hamilton@dublin.example }
+date: "1834-01-01"
+citation:
+  reference: "Hamilton, W. R. (1834). On a General Method in Dynamics. Phil. Trans. R. Soc."
+  doi: "10.1098/rstl.1834.0017"
+  url: null
+target: hamiltonian
+formula:
+  latex: "\\dot q = \\frac{\\partial H}{\\partial p},\\quad \\dot p = -\\frac{\\partial H}{\\partial q}"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: []
+reduces_to: null
+regime: "phase-space form; equivalent to Lagrangian mechanics"
+predictions: []
+narrative: >
+  Reformulates dynamics in phase space via the Hamiltonian. Equivalent to
+  Lagrange and Newton; the natural bridge to statistical mechanics and quantum
+  theory.

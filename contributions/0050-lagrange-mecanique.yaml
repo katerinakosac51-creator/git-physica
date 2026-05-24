@@ -1,0 +1,22 @@
+id: lagrange-1788-mechanics
+seq: 50
+author: { name: Joseph-Louis Lagrange, email: lagrange@turin.example }
+date: "1788-01-01"
+citation:
+  reference: "Lagrange, J.-L. (1788). Mecanique analytique."
+  doi: null
+  url: "https://archive.org/details/mcaniqueanalyt01lagr"
+target: lagrangian
+formula:
+  latex: "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot q} - \\frac{\\partial L}{\\partial q} = 0"
+  sympy: "1"
+  dimensions: "1"
+  symbols: []
+supersedes: []
+reduces_to: null
+regime: "any holonomic system; equivalent to Newtonian mechanics"
+predictions: []
+narrative: >
+  Recasts mechanics from forces to a single scalar Lagrangian and a variational
+  principle. Mathematically equivalent to Newton — a reformulation, not a
+  replacement — so it lives alongside gravitation.tex.

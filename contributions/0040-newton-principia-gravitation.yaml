@@ -1,0 +1,30 @@
+id: newton-1687-gravitation
+seq: 40
+author: { name: Isaac Newton, email: newton@principia.example }
+date: "1687-07-05"
+citation:
+  reference: "Newton, I. (1687). Philosophiae Naturalis Principia Mathematica, Book III."
+  doi: null
+  url: "https://archive.org/details/philosophiaenat00newt"
+target: gravitation
+formula:
+  latex: "F = G\\,\\frac{m_1 m_2}{r^2}"
+  sympy: "G*m1*m2/r**2"
+  dimensions: "M L T^-2"
+  symbols: [G, m1, m2, r]
+supersedes: [kepler-1619-third-law]
+reduces_to: null
+regime: "v << c, weak field"
+predictions:
+  - name: mercury_anomalous_precession
+    compute: "0"
+    observation: mercury_anomalous_precession_arcsec_century
+    status: known_gap
+    gap: 43.0
+    note: >
+      Newtonian gravity (with all planetary perturbations) leaves 43''/century
+      of Mercury's perihelion advance unexplained. Open ticket until GR.
+narrative: >
+  A single inverse-square law governs both falling apples and planetary orbits,
+  subsuming Kepler's laws. Predictive triumph with one famous residual:
+  Mercury's perihelion.
