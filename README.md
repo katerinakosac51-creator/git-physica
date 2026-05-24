@@ -16,6 +16,20 @@ machine-verified** (dimensions, limiting cases, numerical predictions).
     git -C build/showcase show <commit>         # a paper, as a diff
     cat build/showcase/TIMELINE.md              # full dated timeline + formulas
 
+## Visualise it
+
+An interactive HTML view of the whole DAG — a chronological timeline (Aristotle →
+LIGO) with branch swimlanes, every node rendering its physicist, year, the actual
+formula (via KaTeX), and its verification badges; merges and the unmerged
+quantum-gravity tips are highlighted:
+
+    python visualize.py --out build/git-physica.html
+    xdg-open build/git-physica.html     # or open it in any browser
+
+It is generated from `contributions/*.yaml` and runs the verification suite, so it
+always matches the dataset. (Formulas are typeset with KaTeX from a CDN, so the
+page needs internet the first time you open it.)
+
 ## The unification DAG
 
 Beyond the gravitation line, the history branches into the other pillars of
