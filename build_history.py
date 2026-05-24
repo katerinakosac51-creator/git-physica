@@ -111,19 +111,40 @@ def _data_block(content: str) -> str:
 
 
 def _build_stream(applied: list[Contribution]) -> str:
-    """Emit a fast-import stream; each commit extends the linear history and
-    regenerates the derived files from all contributions applied so far."""
+    """Emit a fast-import stream supporting branches and merge commits.
+
+    Each record commits to refs/heads/<branch>. Parents come from the record's
+    explicit `parents` (first = primary `from`, rest = `merge`), or — when none
+    are given — from the current tip of the record's branch (linear). The very
+    first record on a branch with no parents is a root. Derived files are a
+    global rollup of every record with seq <= the current one, always written in
+    full so merge commits never conflict."""
     lines: list[str] = []
+    tip: dict[str, int] = {}        # branch -> latest mark on that branch
+    id_to_mark: dict[str, int] = {}  # contribution id -> its mark
     for i, c in enumerate(applied, start=1):
         ts = f"{_unix_seconds(c.date)} {_TZ}"
         seen = applied[:i]
-        lines.append("commit refs/heads/main")
+        if c.parents:
+            parent_marks = []
+            for pid in c.parents:
+                if pid not in id_to_mark:
+                    raise ValueError(
+                        f"{c.id}: parent {pid!r} must appear earlier (lower seq)")
+                parent_marks.append(id_to_mark[pid])
+        elif c.branch in tip:
+            parent_marks = [tip[c.branch]]
+        else:
+            parent_marks = []  # root of this branch
+        lines.append(f"commit refs/heads/{c.branch}")
         lines.append(f"mark :{i}")
         lines.append(f"author {c.author.name} <{c.author.email}> {ts}")
         lines.append(f"committer {_BUILDER} {ts}")
         lines.append(_data_block(_commit_message(c)))
-        if i > 1:
-            lines.append(f"from :{i - 1}")
+        if parent_marks:
+            lines.append(f"from :{parent_marks[0]}")
+            for pm in parent_marks[1:]:
+                lines.append(f"merge :{pm}")
         lines.append(f"M 100644 inline {_target_path(c.target)}")
         lines.append(_data_block(c.formula.latex.strip() + "\n"))
         lines.append("M 100644 inline PREDICTIONS.md")
@@ -132,6 +153,8 @@ def _build_stream(applied: list[Contribution]) -> str:
         lines.append(_data_block(_render_timeline(seen)))
         lines.append("M 100644 inline CITATIONS.bib")
         lines.append(_data_block(_render_citations(seen)))
+        tip[c.branch] = i
+        id_to_mark[c.id] = i
     return "\n".join(lines) + "\n"
 
 

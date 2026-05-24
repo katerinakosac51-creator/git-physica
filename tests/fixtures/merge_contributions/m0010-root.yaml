@@ -1,0 +1,12 @@
+id: root
+seq: 10
+author: { name: Root, email: root@fixture.example }
+date: "0001-01-01"
+citation: { reference: "Root.", doi: null, url: null }
+target: alpha
+formula: { latex: "a", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "all"
+predictions: []
+narrative: "Common origin."

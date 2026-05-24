@@ -1,0 +1,14 @@
+id: right
+seq: 30
+author: { name: Right, email: right@fixture.example }
+date: "0200-01-01"
+citation: { reference: "Right.", doi: null, url: null }
+target: gamma
+formula: { latex: "g", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "all"
+branch: right
+parents: [root]
+predictions: []
+narrative: "Right branch."

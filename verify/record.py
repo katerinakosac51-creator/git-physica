@@ -62,6 +62,8 @@ class Contribution:
     regime: str
     predictions: list[Prediction]
     narrative: str
+    branch: str = "main"
+    parents: tuple = ()
 
 
 _REQUIRED = ["id", "seq", "author", "date", "citation", "target",
@@ -116,6 +118,8 @@ def _parse(raw: dict, source: str) -> Contribution:
         regime=raw["regime"],
         predictions=preds,
         narrative=raw["narrative"],
+        branch=raw.get("branch", "main"),
+        parents=tuple(raw.get("parents") or []),
     )
 
 

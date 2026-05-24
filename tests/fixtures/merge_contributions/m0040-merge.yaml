@@ -1,0 +1,14 @@
+id: merge
+seq: 40
+author: { name: Unifier, email: u@fixture.example }
+date: "0300-01-01"
+citation: { reference: "Unifier.", doi: null, url: null }
+target: delta
+formula: { latex: "d", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "all"
+branch: main
+parents: [left, right]
+predictions: []
+narrative: "Unifies left and right."

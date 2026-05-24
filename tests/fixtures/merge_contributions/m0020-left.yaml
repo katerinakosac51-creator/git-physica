@@ -1,0 +1,14 @@
+id: left
+seq: 20
+author: { name: Left, email: left@fixture.example }
+date: "0100-01-01"
+citation: { reference: "Left.", doi: null, url: null }
+target: beta
+formula: { latex: "b", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "all"
+branch: left
+parents: [root]
+predictions: []
+narrative: "Left branch."
