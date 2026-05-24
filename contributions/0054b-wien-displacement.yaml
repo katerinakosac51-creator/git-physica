@@ -1,0 +1,17 @@
+id: wien-1893
+seq: 55
+author: { name: Wilhelm Wien, email: wien@berlin.example }
+date: "1893-01-01"
+citation: { reference: "Wien, W. (1893). Eine neue Beziehung der Strahlung schwarzer Korper zum zweiten Hauptsatz der Warmetheorie. Sitzungsber. Preuss. Akad. Wiss.: 55.", doi: null, url: null }
+target: thermodynamics
+branch: thermo
+supersedes: []
+formula: { latex: "\\lambda_{max} T = b", sympy: "1", dimensions: "1", symbols: [] }
+reduces_to: null
+regime: "the blackbody spectrum peaks at a wavelength inversely proportional to temperature"
+predictions:
+  - name: wien_displacement_constant
+    compute: "planck_h*c/(k_B*4.965114)"
+    observation: wien_b_m_K
+    status: pass
+narrative: "The blackbody peak wavelength times temperature is a constant b ~ 2.898e-3 m K. Together with Stefan's law it framed the problem Planck would solve."

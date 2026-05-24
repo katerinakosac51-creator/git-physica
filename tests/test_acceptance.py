@@ -118,3 +118,14 @@ def test_quantum_gravity_attempts_remain_unmerged(showcase):
     assert not _is_ancestor(showcase, lqg, main) and not _is_ancestor(showcase, lqg, qft)
     # and the two attempts are rivals, neither built on the other
     assert not _is_ancestor(showcase, st, lqg) and not _is_ancestor(showcase, lqg, st)
+
+
+def test_thermodynamics_predictions_are_checked(showcase):
+    h = _grep_commit(showcase, "Warmestrahlung")
+    assert "stefan_boltzmann_constant(pass)" in _body(showcase, h)
+
+
+def test_bohr_predicts_radius_and_rydberg(showcase):
+    h = _grep_commit(showcase, "Constitution of Atoms")
+    body = _body(showcase, h)
+    assert "bohr_radius(pass)" in body and "rydberg_constant(pass)" in body

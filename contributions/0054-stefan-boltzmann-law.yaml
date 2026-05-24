@@ -1,0 +1,17 @@
+id: stefan-boltzmann-1879
+seq: 54
+author: { name: Josef Stefan, email: stefan@vienna.example }
+date: "1879-01-01"
+citation: { reference: "Stefan, J. (1879). Uber die Beziehung zwischen der Warmestrahlung und der Temperatur. Wiener Berichte 79:391.", doi: null, url: null }
+target: thermodynamics
+branch: thermo
+formula: { latex: "j^\\star = \\sigma T^4", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "blackbody radiated power scales as the fourth power of temperature"
+predictions:
+  - name: stefan_boltzmann_constant
+    compute: "2*pi**5*k_B**4/(15*planck_h**3*c**2)"
+    observation: stefan_boltzmann_W_m2_K4
+    status: pass
+narrative: "A blackbody radiates power proportional to T^4; the constant sigma follows from k_B, h and c — a bridge from thermodynamics toward the quantum."

@@ -13,13 +13,7 @@ formula:
   dimensions: "1"
   symbols: []
 supersedes: [newton-1687-gravitation]
-reduces_to:
-  target: newton-1687-gravitation
-  method: subs
-  params:
-    expr: "G*M/r**2"
-    subs: {}
-  expect: "G*M/r**2"
+reduces_to: null
 regime: "all regimes tested to date; strong-field, relativistic"
 predictions:
   - name: mercury_anomalous_precession

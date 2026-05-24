@@ -24,6 +24,10 @@ predictions:
     note: >
       Newtonian gravity (with all planetary perturbations) leaves 43''/century
       of Mercury's perihelion advance unexplained. Open ticket until GR.
+  - name: earth_escape_velocity
+    compute: "sqrt(2*GM_earth/R_earth)"
+    observation: earth_escape_velocity_m_s
+    status: pass
 narrative: >
   A single inverse-square law governs both falling apples and planetary orbits,
   subsuming Kepler's laws. Predictive triumph with one famous residual:

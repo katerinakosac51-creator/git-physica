@@ -6,7 +6,11 @@ citation: { reference: "Boltzmann, L. (1877). Uber die Beziehung zwischen dem zw
 target: thermodynamics
 branch: thermo
 supersedes: [clausius-1865]
-formula: { latex: "S = k_B \\log W", sympy: "1", dimensions: "1", symbols: [] }
+formula:
+  latex: "S = k_B \\log W"
+  sympy: "k_B"
+  dimensions: "M L^2 T^-2 K^-1"
+  symbols: [k_B]
 reduces_to: null
 regime: "entropy is the log of microstate count — statistical mechanics"
 predictions: []

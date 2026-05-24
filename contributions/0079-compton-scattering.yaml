@@ -1,0 +1,18 @@
+id: compton-1923
+seq: 79
+author: { name: Arthur Compton, email: compton@stlouis.example }
+date: "1923-01-01"
+citation: { reference: "Compton, A. H. (1923). A Quantum Theory of the Scattering of X-rays by Light Elements. Phys. Rev. 21:483.", doi: "10.1103/PhysRev.21.483", url: null }
+target: quantum
+branch: quantum
+parents: [bohr-1913]
+formula: { latex: "\\Delta\\lambda = \\frac{h}{m_e c}(1-\\cos\\theta)", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "X-rays scatter off electrons like particles — photons carry momentum"
+predictions:
+  - name: compton_wavelength
+    compute: "planck_h/(m_e*c)"
+    observation: compton_wavelength_m
+    status: pass
+narrative: "X-ray photons scatter off electrons as particles, shifting wavelength by the Compton wavelength h/(m_e c) ~ 2.43e-12 m — decisive evidence that light carries momentum."

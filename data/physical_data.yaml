@@ -25,6 +25,10 @@ symbols:
   nu: "T^-1"
   h: "M L^2 T^-1"
   p: "M L T^-1"
+  k_B: "M L^2 T^-2 K^-1"
+  W: "1"
+  T_c: "K"
+  T_h: "K"
 
 # Fundamental + system constants (SI)
 constants:
@@ -43,6 +47,9 @@ constants:
   m_e: 9.1093837015e-31
   elem_charge: 1.602176634e-19
   planck_h: 6.62607015e-34
+  k_B: 1.380649e-23
+  GM_earth: 3.986004418e14
+  R_earth: 6.371e6
 
 # Observed values to compare predictions against
 observations:
@@ -67,3 +74,21 @@ observations:
   schwarzschild_radius_sun_m:
     value: 2953.0
     tolerance: 5.0
+  stefan_boltzmann_W_m2_K4:
+    value: 5.670374e-8
+    tolerance: 1.0e-11
+  wien_b_m_K:
+    value: 2.897771e-3
+    tolerance: 1.0e-5
+  rydberg_m_inv:
+    value: 1.0973731e7
+    tolerance: 1.0e4
+  bohr_radius_m:
+    value: 5.29177e-11
+    tolerance: 1.0e-13
+  compton_wavelength_m:
+    value: 2.42631e-12
+    tolerance: 1.0e-14
+  earth_escape_velocity_m_s:
+    value: 11186.0
+    tolerance: 20.0

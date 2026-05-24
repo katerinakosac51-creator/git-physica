@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import yaml
-from sympy.physics.units import mass, length, time, current
+from sympy.physics.units import mass, length, time, current, temperature
 from sympy.physics.units.dimensions import Dimension
 
-_BASE = {"M": mass, "L": length, "T": time, "I": current}
+_BASE = {"M": mass, "L": length, "T": time, "I": current, "K": temperature}
 
 
 def parse_dimension(spec: str) -> Dimension:
@@ -17,7 +17,7 @@ def parse_dimension(spec: str) -> Dimension:
         return Dimension(1)
     result = Dimension(1)
     for token in spec.split():
-        m = re.fullmatch(r"([MLTI])(?:\^(-?\d+))?", token)
+        m = re.fullmatch(r"([MLTIK])(?:\^(-?\d+))?", token)
         if not m:
             raise ValueError(f"bad dimension token: {token!r}")
         base = _BASE[m.group(1)]

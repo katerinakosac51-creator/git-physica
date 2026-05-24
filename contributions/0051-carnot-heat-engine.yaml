@@ -6,7 +6,11 @@ citation: { reference: "Carnot, S. (1824). Reflexions sur la puissance motrice d
 target: thermodynamics
 branch: thermo
 parents: [aristotle-physica]
-formula: { latex: "\\eta = 1 - \\frac{T_c}{T_h}", sympy: "1", dimensions: "1", symbols: [] }
+formula:
+  latex: "\\eta = 1 - \\frac{T_c}{T_h}"
+  sympy: "T_c/T_h"
+  dimensions: "1"
+  symbols: [T_c, T_h]
 supersedes: []
 reduces_to: null
 regime: "ideal heat engine efficiency bound"

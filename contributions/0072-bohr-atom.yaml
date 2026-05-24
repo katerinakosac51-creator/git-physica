@@ -14,4 +14,12 @@ predictions:
     compute: "-m_e*elem_charge**3/(8*eps0**2*planck_h**2)"
     observation: hydrogen_ground_state_eV
     status: pass
+  - name: bohr_radius
+    compute: "eps0*planck_h**2/(pi*m_e*elem_charge**2)"
+    observation: bohr_radius_m
+    status: pass
+  - name: rydberg_constant
+    compute: "m_e*elem_charge**4/(8*eps0**2*planck_h**3*c)"
+    observation: rydberg_m_inv
+    status: pass
 narrative: "Quantized orbits give the hydrogen spectrum; the ground state sits at -13.6 eV, computed here from first constants."
