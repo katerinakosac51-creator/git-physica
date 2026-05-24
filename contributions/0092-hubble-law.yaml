@@ -1,0 +1,12 @@
+id: hubble-1929
+seq: 92
+author: { name: Edwin Hubble, email: hubble@mtwilson.example }
+date: "1929-01-01"
+citation: { reference: "Hubble, E. (1929). A Relation between Distance and Radial Velocity among Extra-Galactic Nebulae. PNAS 15:168.", doi: "10.1073/pnas.15.3.168", url: null }
+target: cosmology
+formula: { latex: "v = H_0 d", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "galaxies recede at velocity proportional to distance — observational confirmation of expansion"
+predictions: []
+narrative: "Galaxies recede with velocity proportional to distance: observational proof that the universe is expanding, confirming Lemaitre."

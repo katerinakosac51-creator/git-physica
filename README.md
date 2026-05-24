@@ -30,6 +30,8 @@ physics, joined by **real git merge commits** at each historic unification:
 
 **Gravity (GR) and the Standard Model are left as two unmerged branches** — quantum
 gravity is the merge nobody has been able to make. That open state is asserted by a test.
+- GR → **Schwarzschild** (black holes; predicts r_s = 2GM/c² ≈ 2953 m for the Sun) → **Lemaître/Hubble** (expanding universe) → **LIGO 2015** (gravitational waves) — the gravity line's reach to the present day.
+- **string theory** and **loop quantum gravity** appear as two *unmerged draft branches* — rival attempts at quantum gravity, neither merged into the gravity line, the Standard Model, or each other. The merge is still open.
 
 ## A note on dates
 

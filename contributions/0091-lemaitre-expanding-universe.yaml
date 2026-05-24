@@ -1,0 +1,12 @@
+id: lemaitre-1927
+seq: 91
+author: { name: Georges Lemaitre, email: lemaitre@louvain.example }
+date: "1927-01-01"
+citation: { reference: "Lemaitre, G. (1927). Un Univers homogene de masse constante et de rayon croissant. Ann. Soc. Sci. Bruxelles A47:49.", doi: null, url: null }
+target: cosmology
+formula: { latex: "\\dot a/a = H,\\quad \\text{expanding universe}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "homogeneous expanding cosmology from GR (the 'primeval atom')"
+predictions: []
+narrative: "GR applied to the whole universe: space itself expands. The origin traces back to a 'primeval atom' — the Big Bang."

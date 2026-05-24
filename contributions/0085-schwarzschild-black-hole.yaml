@@ -1,0 +1,16 @@
+id: schwarzschild-1916
+seq: 85
+author: { name: Karl Schwarzschild, email: schwarzschild@potsdam.example }
+date: "1916-01-01"
+citation: { reference: "Schwarzschild, K. (1916). Uber das Gravitationsfeld eines Massenpunktes nach der Einsteinschen Theorie. Sitzungsber. Preuss. Akad. Wiss.: 189.", doi: null, url: null }
+target: black_holes
+formula: { latex: "r_s = \\frac{2 G M}{c^2}", sympy: "2*G*M/c**2", dimensions: "L", symbols: [G, M, c] }
+supersedes: []
+reduces_to: null
+regime: "exact spherically-symmetric vacuum solution of GR; the event horizon"
+predictions:
+  - name: schwarzschild_radius_sun
+    compute: "2*GM_sun/c**2"
+    observation: schwarzschild_radius_sun_m
+    status: pass
+narrative: "The first exact solution of Einstein's field equations: a mass concentrated within its Schwarzschild radius r_s = 2GM/c^2 forms a black hole. For the Sun that radius is about 2953 m."

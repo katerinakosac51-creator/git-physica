@@ -1,0 +1,14 @@
+id: string-theory-1984
+seq: 150
+author: { name: Green and Schwarz, email: strings@caltech.example }
+date: "1984-01-01"
+citation: { reference: "Green, M. B.; Schwarz, J. H. (1984). Anomaly cancellation in supersymmetric D=10 gauge theory and superstring theory. Phys. Lett. B 149:117.", doi: null, url: null }
+target: quantum_gravity
+branch: string-theory
+parents: [standard-model-1975]
+formula: { latex: "\\text{1D strings in 10D; includes a graviton}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "candidate quantum theory of gravity — mathematically rich, experimentally unconfirmed"
+predictions: []
+narrative: "String theory extends the Standard Model side and naturally contains a graviton — an attempt to unify gravity with quantum field theory. Experimentally unconfirmed: a draft branch that has never been merged."

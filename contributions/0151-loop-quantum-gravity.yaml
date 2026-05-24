@@ -1,0 +1,14 @@
+id: loop-quantum-gravity-1994
+seq: 151
+author: { name: Rovelli and Smolin, email: lqg@marseille.example }
+date: "1994-01-01"
+citation: { reference: "Rovelli, C.; Smolin, L. (1995). Discreteness of area and volume in quantum gravity. Nucl. Phys. B 442:593.", doi: null, url: null }
+target: quantum_gravity
+branch: loop-quantum-gravity
+parents: [einstein-1915-gr]
+formula: { latex: "\\text{quantized spacetime; spin networks}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "candidate quantum theory of gravity by quantizing spacetime itself"
+predictions: []
+narrative: "Loop quantum gravity extends the GR side by quantizing spacetime into discrete area and volume — a second, independent attempt at quantum gravity. Also unconfirmed and unmerged. Two rival draft branches, neither merged into the other or into the Standard Model: quantum gravity is the open problem."

@@ -64,3 +64,6 @@ observations:
   positron_mass_kg:
     value: 9.1093837015e-31
     tolerance: 1.0e-33
+  schwarzschild_radius_sun_m:
+    value: 2953.0
+    tolerance: 5.0

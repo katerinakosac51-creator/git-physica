@@ -1,0 +1,12 @@
+id: ligo-2015
+seq: 145
+author: { name: LIGO Collaboration, email: ligo@caltech.example }
+date: "2015-09-14"
+citation: { reference: "Abbott, B. P. et al. (LIGO) (2016). Observation of Gravitational Waves from a Binary Black Hole Merger. Phys. Rev. Lett. 116:061102.", doi: "10.1103/PhysRevLett.116.061102", url: null }
+target: gravitational_waves
+formula: { latex: "h \\sim 10^{-21}\\ \\text{strain (GW150914)}", sympy: "1", dimensions: "1", symbols: [] }
+supersedes: []
+reduces_to: null
+regime: "direct detection of gravitational waves from a black-hole merger"
+predictions: []
+narrative: "A century after Einstein predicted them, gravitational waves from two merging black holes are directly detected — GR's modern 'Eddington moment', and the gravity line's furthest reach in time."
