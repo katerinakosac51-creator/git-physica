@@ -989,9 +989,9 @@ FIX = Path("tests/fixtures/contributions")
 DATA = "data/physical_data.yaml"
 
 
-def _log(repo, fmt):
-    return subprocess.run(["git", "-C", str(repo), "log", "--format=" + fmt],
-                          capture_output=True, text=True).stdout.strip()
+def _git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args],
+                          capture_output=True, text=True).stdout
 
 
 def test_build_creates_chronological_history(tmp_path):
@@ -999,36 +999,63 @@ def test_build_creates_chronological_history(tmp_path):
     report = build(FIX, DATA, out)
     assert report.ok, report.text
 
-    # one commit per record, oldest first
-    authors = _log(out, "%an").splitlines()
-    assert authors == ["Beta", "Alpha"]   # git log is newest-first
+    # one commit per record; git log is newest-first (linear chain in seq order).
+    # The real year rides in the subject as a [YEAR] prefix, so `git log
+    # --oneline` reads as a true timeline despite git's pre-1970 date limitation.
+    subjects = _git(out, "log", "--format=%s").splitlines()
+    assert len(subjects) == 2
+    assert subjects[0].startswith("[100]") and "Beta" in subjects[0]
+    assert subjects[-1].startswith("[1]") and "Alpha" in subjects[-1]
 
-    # historical author dates were applied
-    dates = _log(out, "%ad").splitlines()
-    assert "0001" in dates[-1]   # Alpha, oldest
-    assert "0100" in dates[0]    # Beta, newest
-
-    # the formula file holds the latest formula, blameable to Beta
+    # the formula file holds the latest formula
     assert (out / "area.tex").read_text().strip().endswith("l \\cdot w")
+
+
+def test_build_stores_real_historical_dates(tmp_path):
+    out = tmp_path / "showcase"
+    build(FIX, DATA, out)
+    # the real (pre-1970, negative) timestamp is stored in the commit object
+    author_line = next(l for l in _git(out, "cat-file", "-p", "HEAD").splitlines()
+                       if l.startswith("author"))
+    assert " -" in author_line   # negative Unix timestamp = pre-1970, authentic
+    # and the authoritative date is exposed via the Historical-Date trailer
+    trailer = _git(out, "log", "-1",
+                   "--format=%(trailers:key=Historical-Date,valueonly)").strip()
+    assert trailer == "0100-06-15"
 
 
 def test_build_writes_trailers(tmp_path):
     out = tmp_path / "showcase"
     build(FIX, DATA, out)
-    body = _log(out, "%B")
+    body = _git(out, "log", "--format=%B")
     assert "Supersedes: alpha-square" in body
     assert "Reduces-To:" in body
     assert "Citation:" in body
+    assert "Historical-Date:" in body
+
+
+def test_build_generates_timeline(tmp_path):
+    out = tmp_path / "showcase"
+    build(FIX, DATA, out)
+    timeline = (out / "TIMELINE.md").read_text()
+    assert "0001-01-01" in timeline   # Alpha
+    assert "0100-06-15" in timeline   # Beta
 
 
 def test_build_is_deterministic(tmp_path):
     a, b = tmp_path / "a", tmp_path / "b"
     build(FIX, DATA, a)
     build(FIX, DATA, b)
-    ha = _log(a, "%H").splitlines()
-    hb = _log(b, "%H").splitlines()
-    assert ha == hb   # identical commit hashes
+    assert _git(a, "rev-parse", "HEAD") == _git(b, "rev-parse", "HEAD")
 ```
+
+> **Why fast-import (added during execution):** git on this host rejects pre-1970
+> dates via `git commit` and renders them blank in `git log` (negative Unix
+> timestamps). Every figure in the lineage predates 1970, so the build uses
+> `git fast-import --date-format=raw-permissive`, which stores the *real* negative
+> timestamp in the commit object (verified: `git cat-file -p` shows it; the build
+> is deterministic). The authoritative date is also surfaced where git can show
+> it: a `[YEAR]` subject prefix, a `Historical-Date:` trailer, and `TIMELINE.md`.
 
 - [ ] **Step 3: Run it to verify it fails**
 
@@ -1039,21 +1066,30 @@ Expected: FAIL — `ModuleNotFoundError: No module named 'build_history'`
 
 `build_history.py`:
 ```python
-"""Replay curated contributions into a verified, deterministic git history."""
+"""Replay curated contributions into a verified git history via fast-import.
+
+This git cannot represent pre-1970 dates through `git commit` (it rejects
+negative Unix timestamps and renders them blank in `git log`). Every figure in
+the lineage predates 1970, so the history is built with
+`git fast-import --date-format=raw-permissive`, which stores the real (negative)
+timestamp in the commit object. The authoritative date also appears where git
+CAN show it: a `[YEAR]` subject prefix, a `Historical-Date:` trailer, and a
+generated TIMELINE.md. Chronology rides on the linear commit chain (built in seq
+order). The build is deterministic: identical dataset -> byte-identical history.
+"""
 from __future__ import annotations
 import argparse
-import os
 import subprocess
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from verify.record import Contribution, load_all
-from verify.registry import load_registry, Registry
+from verify.registry import load_registry
 from verify.runner import verify_record
 
-# Fixed identity + timezone so rebuilds are byte-identical.
-_COMMITTER = {"GIT_COMMITTER_NAME": "git-physica",
-              "GIT_COMMITTER_EMAIL": "build@git-physica"}
+_EPOCH = date(1970, 1, 1)
 _TZ = "+0000"
+_BUILDER = "git-physica <build@git-physica>"
 
 
 @dataclass
@@ -1062,13 +1098,21 @@ class BuildReport:
     text: str
 
 
-def _git(repo: Path, *args: str, env_extra: dict | None = None) -> None:
-    env = os.environ.copy()
-    env.update(_COMMITTER)
-    if env_extra:
-        env.update(env_extra)
-    subprocess.run(["git", "-C", str(repo), *args],
-                   check=True, env=env, capture_output=True, text=True)
+def _unix_seconds(iso_date: str) -> int:
+    """Seconds from the Unix epoch to noon UTC on YYYY-MM-DD (negative if pre-1970)."""
+    y, m, d = (int(x) for x in iso_date.split("-"))
+    return (date(y, m, d) - _EPOCH).days * 86400 + 12 * 3600
+
+
+def _year(iso_date: str) -> int:
+    return int(iso_date.split("-")[0])
+
+
+def _target_path(target: str) -> str:
+    # formalism reformulations live under formalism/
+    if target in ("lagrangian", "hamiltonian"):
+        return f"formalism/{target}.tex"
+    return f"{target}.tex"
 
 
 def _commit_message(c: Contribution) -> str:
@@ -1076,24 +1120,22 @@ def _commit_message(c: Contribution) -> str:
     reduces = "(none)"
     if c.reduces_to is not None:
         reduces = f"{c.reduces_to.expect}  [recovers {c.reduces_to.target}]"
-    verified = []
-    for p in c.predictions:
-        verified.append(f"{p.name}({p.status})")
-    vsummary = " ".join(verified) if verified else "dimensions"
+    verified = " ".join(f"{p.name}({p.status})" for p in c.predictions) or "dimensions"
     head = c.narrative.strip().splitlines()[0]
     return (
-        f"{c.author.name}: {head}\n\n"
+        f"[{_year(c.date)}] {c.author.name}: {head}\n\n"
         f"{c.narrative.strip()}\n\n"
+        f"Historical-Date: {c.date}\n"
         f"Supersedes: {supersedes}\n"
         f"Reduces-To: {reduces}\n"
         f"Regime: {c.regime}\n"
         f"Citation: {c.citation.reference}\n"
-        f"Verified: {vsummary}\n"
+        f"Verified: {verified}\n"
     )
 
 
-def _render_predictions(applied: list[Contribution], reg: Registry) -> str:
-    rows = ["# Predictions vs Observation\n",
+def _render_predictions(applied: list[Contribution]) -> str:
+    rows = ["# Predictions vs Observation", "",
             "| contribution | prediction | status |",
             "| --- | --- | --- |"]
     for c in applied:
@@ -1102,11 +1144,48 @@ def _render_predictions(applied: list[Contribution], reg: Registry) -> str:
     return "\n".join(rows) + "\n"
 
 
-def _target_path(target: str) -> str:
-    # formalism reformulations live under formalism/
-    if target in ("lagrangian", "hamiltonian"):
-        return f"formalism/{target}.tex"
-    return f"{target}.tex"
+def _render_timeline(applied: list[Contribution]) -> str:
+    rows = ["# Timeline", "",
+            "| date | author | contribution | formula |",
+            "| --- | --- | --- | --- |"]
+    for c in applied:
+        latex = c.formula.latex.replace("|", "\\|")
+        rows.append(f"| {c.date} | {c.author.name} | {c.id} | `{latex}` |")
+    return "\n".join(rows) + "\n"
+
+
+def _render_citations(applied: list[Contribution]) -> str:
+    return "\n".join(f"% {a.id}\n{a.citation.reference}" for a in applied) + "\n"
+
+
+def _data_block(content: str) -> str:
+    """fast-import inline blob: exact UTF-8 byte length, then the raw content."""
+    return f"data {len(content.encode('utf-8'))}\n{content}"
+
+
+def _build_stream(applied: list[Contribution]) -> str:
+    """Emit a fast-import stream; each commit extends the linear history and
+    regenerates the derived files from all contributions applied so far."""
+    lines: list[str] = []
+    for i, c in enumerate(applied, start=1):
+        ts = f"{_unix_seconds(c.date)} {_TZ}"
+        seen = applied[:i]
+        lines.append("commit refs/heads/main")
+        lines.append(f"mark :{i}")
+        lines.append(f"author {c.author.name} <{c.author.email}> {ts}")
+        lines.append(f"committer {_BUILDER} {ts}")
+        lines.append(_data_block(_commit_message(c)))
+        if i > 1:
+            lines.append(f"from :{i - 1}")
+        lines.append(f"M 100644 inline {_target_path(c.target)}")
+        lines.append(_data_block(c.formula.latex.strip() + "\n"))
+        lines.append("M 100644 inline PREDICTIONS.md")
+        lines.append(_data_block(_render_predictions(seen)))
+        lines.append("M 100644 inline TIMELINE.md")
+        lines.append(_data_block(_render_timeline(seen)))
+        lines.append("M 100644 inline CITATIONS.bib")
+        lines.append(_data_block(_render_citations(seen)))
+    return "\n".join(lines) + "\n"
 
 
 def build(contributions_dir, data_file, out_dir) -> BuildReport:
@@ -1118,37 +1197,25 @@ def build(contributions_dir, data_file, out_dir) -> BuildReport:
     reg = load_registry(data_file)
     contributions = load_all(contributions_dir)
 
-    _git(out, "init", "-q")
-    _git(out, "config", "user.name", "git-physica")
-    _git(out, "config", "user.email", "build@git-physica")
-
-    applied: list[Contribution] = []
-    bib_lines: list[str] = []
-
+    # Verify every record first; abort the whole build if any fails.
     for c in contributions:
         result = verify_record(c, reg)
         if not result.ok:
             return BuildReport(False, "verification failed:\n" + result.summary())
 
-        applied.append(c)
-        # write/replace the target formula file
-        fpath = out / _target_path(c.target)
-        fpath.parent.mkdir(parents=True, exist_ok=True)
-        fpath.write_text(c.formula.latex.strip() + "\n")
-        # regenerate derived files
-        (out / "PREDICTIONS.md").write_text(_render_predictions(applied, reg))
-        bib_lines.append(f"% {c.id}\n{c.citation.reference}\n")
-        (out / "CITATIONS.bib").write_text("\n".join(bib_lines) + "\n")
+    subprocess.run(["git", "-C", str(out), "init", "-q"], check=True)
+    stream = _build_stream(contributions).encode("utf-8")
+    subprocess.run(
+        ["git", "-C", str(out), "fast-import", "--quiet",
+         "--date-format=raw-permissive"],
+        input=stream, check=True, capture_output=True)
+    # Point HEAD at the imported branch and materialise the working tree.
+    subprocess.run(["git", "-C", str(out), "symbolic-ref", "HEAD",
+                    "refs/heads/main"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(out), "reset", "--hard", "-q"],
+                   check=True, capture_output=True)
 
-        _git(out, "add", "-A")
-        stamp = f"{c.date}T12:00:00 {_TZ}"
-        _git(out, "commit", "-q",
-             "--author", f"{c.author.name} <{c.author.email}>",
-             "--date", stamp,
-             "-m", _commit_message(c),
-             env_extra={"GIT_COMMITTER_DATE": stamp})
-
-    return BuildReport(True, f"built {len(applied)} commits in {out}")
+    return BuildReport(True, f"built {len(contributions)} commits in {out}")
 
 
 def main() -> None:
@@ -1169,18 +1236,18 @@ if __name__ == "__main__":
 - [ ] **Step 5: Run the tests to verify they pass**
 
 Run: `rtk python -m pytest tests/test_build_history.py -v`
-Expected: PASS (3 tests)
+Expected: PASS (5 tests)
 
 - [ ] **Step 6: Run the whole suite**
 
 Run: `rtk python -m pytest -v`
-Expected: PASS (all tasks 1–8 green)
+Expected: PASS (25 tests — all tasks 1–8 green)
 
 - [ ] **Step 7: Commit**
 
 ```bash
 rtk git add build_history.py tests/test_build_history.py tests/fixtures/
-rtk git commit -m "feat: deterministic build pipeline emitting verified git history"
+rtk git commit -m "feat: deterministic fast-import build pipeline with real historical dates"
 ```
 
 ---

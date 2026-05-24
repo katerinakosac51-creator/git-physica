@@ -161,13 +161,22 @@ Runs at every commit during the build, and in CI over the whole dataset:
       `known_gap`, which must reproduce.
    b. Write/replace the target formula file(s); regenerate `PREDICTIONS.md`;
       append `CITATIONS.bib`.
-   c. Commit with the synthesized message + trailers, setting
-      `GIT_AUTHOR_DATE` / `GIT_COMMITTER_DATE` to the historical date and the
-      author to the physicist.
+   c. Commit with the synthesized message + trailers, the physicist as author,
+      and the historical date as the commit timestamp.
 4. Emit a build report.
 
 Determinism: identical dataset ⇒ byte-identical history (sorted inputs, pinned
-committer dates and timezone).
+committer identity, dates, and timezone).
+
+**Date mechanism (decided during execution):** the local git (2.47) rejects
+pre-1970 dates via `git commit` and renders them blank in `git log` (negative
+Unix timestamps). Every figure in the lineage predates 1970, so the build emits
+a `git fast-import --date-format=raw-permissive` stream, which stores the *real*
+negative timestamp in the commit object (confirmed via `git cat-file -p`; build
+remains deterministic). Because `git log`'s date column still can't display it,
+the authoritative date is also surfaced where git can show it: a `[YEAR]` prefix
+on each commit subject (so `git log --oneline` reads as a true timeline), a
+`Historical-Date:` trailer, and a generated `TIMELINE.md`.
 
 ## 8. Honest scope caveats
 
