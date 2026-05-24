@@ -42,7 +42,9 @@ def _unix_seconds(iso_date: str) -> int:
     or '<N> BCE'."""
     s = iso_date.strip()
     if _is_bce(s):
-        return -int(s[:-3].strip()) * _AVG_YEAR
+        # BCE year N sits N+1970 mean-years before the 1970 epoch, so it sorts
+        # strictly before every CE date (which are at most ~1970 years before).
+        return -(int(s[:-3].strip()) + 1970) * _AVG_YEAR
     y, m, d = (int(x) for x in s.split("-"))
     return (date(y, m, d) - _EPOCH).days * 86400 + 12 * 3600
 
