@@ -1,0 +1,23 @@
+id: beta-rect
+seq: 20
+author: { name: Beta, email: beta@fixture.example }
+date: "0100-06-15"
+citation:
+  reference: "Beta (year 100). On Rectangles."
+  doi: null
+  url: null
+target: area
+formula:
+  latex: "A = l \\cdot w"
+  sympy: "l*w"
+  dimensions: "L^2"
+  symbols: [l, w]
+supersedes: [alpha-square]
+reduces_to:
+  target: alpha-square
+  method: subs
+  params: { expr: "l*w", subs: { l: "s", w: "s" } }
+  expect: "s**2"
+regime: "all"
+predictions: []
+narrative: "Rectangle area generalises the square."

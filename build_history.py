@@ -1,0 +1,165 @@
+"""Replay curated contributions into a verified git history via fast-import.
+
+This git cannot represent pre-1970 dates through `git commit` (it rejects
+negative Unix timestamps and renders them blank in `git log`). Every figure in
+the lineage predates 1970, so the history is built with
+`git fast-import --date-format=raw-permissive`, which stores the real (negative)
+timestamp in the commit object. The authoritative date also appears where git
+CAN show it: a `[YEAR]` subject prefix, a `Historical-Date:` trailer, and a
+generated TIMELINE.md. Chronology rides on the linear commit chain (built in seq
+order). The build is deterministic: identical dataset -> byte-identical history.
+"""
+from __future__ import annotations
+import argparse
+import subprocess
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from verify.record import Contribution, load_all
+from verify.registry import load_registry
+from verify.runner import verify_record
+
+_EPOCH = date(1970, 1, 1)
+_TZ = "+0000"
+_BUILDER = "git-physica <build@git-physica>"
+
+
+@dataclass
+class BuildReport:
+    ok: bool
+    text: str
+
+
+def _unix_seconds(iso_date: str) -> int:
+    """Seconds from the Unix epoch to noon UTC on YYYY-MM-DD (negative if pre-1970)."""
+    y, m, d = (int(x) for x in iso_date.split("-"))
+    return (date(y, m, d) - _EPOCH).days * 86400 + 12 * 3600
+
+
+def _year(iso_date: str) -> int:
+    return int(iso_date.split("-")[0])
+
+
+def _target_path(target: str) -> str:
+    # formalism reformulations live under formalism/
+    if target in ("lagrangian", "hamiltonian"):
+        return f"formalism/{target}.tex"
+    return f"{target}.tex"
+
+
+def _commit_message(c: Contribution) -> str:
+    supersedes = ", ".join(c.supersedes) if c.supersedes else "(none)"
+    reduces = "(none)"
+    if c.reduces_to is not None:
+        reduces = f"{c.reduces_to.expect}  [recovers {c.reduces_to.target}]"
+    verified = " ".join(f"{p.name}({p.status})" for p in c.predictions) or "dimensions"
+    head = c.narrative.strip().splitlines()[0]
+    return (
+        f"[{_year(c.date)}] {c.author.name}: {head}\n\n"
+        f"{c.narrative.strip()}\n\n"
+        f"Historical-Date: {c.date}\n"
+        f"Supersedes: {supersedes}\n"
+        f"Reduces-To: {reduces}\n"
+        f"Regime: {c.regime}\n"
+        f"Citation: {c.citation.reference}\n"
+        f"Verified: {verified}\n"
+    )
+
+
+def _render_predictions(applied: list[Contribution]) -> str:
+    rows = ["# Predictions vs Observation", "",
+            "| contribution | prediction | status |",
+            "| --- | --- | --- |"]
+    for c in applied:
+        for p in c.predictions:
+            rows.append(f"| {c.id} | {p.name} | {p.status} |")
+    return "\n".join(rows) + "\n"
+
+
+def _render_timeline(applied: list[Contribution]) -> str:
+    rows = ["# Timeline", "",
+            "| date | author | contribution | formula |",
+            "| --- | --- | --- | --- |"]
+    for c in applied:
+        latex = c.formula.latex.replace("|", "\\|")
+        rows.append(f"| {c.date} | {c.author.name} | {c.id} | `{latex}` |")
+    return "\n".join(rows) + "\n"
+
+
+def _render_citations(applied: list[Contribution]) -> str:
+    return "\n".join(f"% {a.id}\n{a.citation.reference}" for a in applied) + "\n"
+
+
+def _data_block(content: str) -> str:
+    """fast-import inline blob: exact UTF-8 byte length, then the raw content."""
+    return f"data {len(content.encode('utf-8'))}\n{content}"
+
+
+def _build_stream(applied: list[Contribution]) -> str:
+    """Emit a fast-import stream; each commit extends the linear history and
+    regenerates the derived files from all contributions applied so far."""
+    lines: list[str] = []
+    for i, c in enumerate(applied, start=1):
+        ts = f"{_unix_seconds(c.date)} {_TZ}"
+        seen = applied[:i]
+        lines.append("commit refs/heads/main")
+        lines.append(f"mark :{i}")
+        lines.append(f"author {c.author.name} <{c.author.email}> {ts}")
+        lines.append(f"committer {_BUILDER} {ts}")
+        lines.append(_data_block(_commit_message(c)))
+        if i > 1:
+            lines.append(f"from :{i - 1}")
+        lines.append(f"M 100644 inline {_target_path(c.target)}")
+        lines.append(_data_block(c.formula.latex.strip() + "\n"))
+        lines.append("M 100644 inline PREDICTIONS.md")
+        lines.append(_data_block(_render_predictions(seen)))
+        lines.append("M 100644 inline TIMELINE.md")
+        lines.append(_data_block(_render_timeline(seen)))
+        lines.append("M 100644 inline CITATIONS.bib")
+        lines.append(_data_block(_render_citations(seen)))
+    return "\n".join(lines) + "\n"
+
+
+def build(contributions_dir, data_file, out_dir) -> BuildReport:
+    out = Path(out_dir)
+    if out.exists():
+        subprocess.run(["rm", "-rf", str(out)], check=True)
+    out.mkdir(parents=True)
+
+    reg = load_registry(data_file)
+    contributions = load_all(contributions_dir)
+
+    # Verify every record first; abort the whole build if any fails.
+    for c in contributions:
+        result = verify_record(c, reg)
+        if not result.ok:
+            return BuildReport(False, "verification failed:\n" + result.summary())
+
+    subprocess.run(["git", "-C", str(out), "init", "-q"], check=True)
+    stream = _build_stream(contributions).encode("utf-8")
+    subprocess.run(
+        ["git", "-C", str(out), "fast-import", "--quiet",
+         "--date-format=raw-permissive"],
+        input=stream, check=True, capture_output=True)
+    # Point HEAD at the imported branch and materialise the working tree.
+    subprocess.run(["git", "-C", str(out), "symbolic-ref", "HEAD",
+                    "refs/heads/main"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(out), "reset", "--hard", "-q"],
+                   check=True, capture_output=True)
+
+    return BuildReport(True, f"built {len(contributions)} commits in {out}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Build the git-physica history.")
+    ap.add_argument("--contributions", default="contributions")
+    ap.add_argument("--data", default="data/physical_data.yaml")
+    ap.add_argument("--out", default="build/showcase")
+    args = ap.parse_args()
+    report = build(args.contributions, args.data, args.out)
+    print(report.text)
+    raise SystemExit(0 if report.ok else 1)
+
+
+if __name__ == "__main__":
+    main()
