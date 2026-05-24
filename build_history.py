@@ -30,14 +30,27 @@ class BuildReport:
     text: str
 
 
+_AVG_YEAR = 31556952  # seconds in a mean Gregorian year (pre-CE ordering)
+
+
+def _is_bce(s: str) -> bool:
+    return s.strip().endswith("BCE")
+
+
 def _unix_seconds(iso_date: str) -> int:
-    """Seconds from the Unix epoch to noon UTC on YYYY-MM-DD (negative if pre-1970)."""
-    y, m, d = (int(x) for x in iso_date.split("-"))
+    """Seconds from the Unix epoch (negative if pre-1970). Accepts 'YYYY-MM-DD'
+    or '<N> BCE'."""
+    s = iso_date.strip()
+    if _is_bce(s):
+        return -int(s[:-3].strip()) * _AVG_YEAR
+    y, m, d = (int(x) for x in s.split("-"))
     return (date(y, m, d) - _EPOCH).days * 86400 + 12 * 3600
 
 
-def _year(iso_date: str) -> int:
-    return int(iso_date.split("-")[0])
+def _year(iso_date: str) -> str:
+    """Display year for the [YEAR] subject prefix: '1687' or '350 BCE'."""
+    s = iso_date.strip()
+    return s if _is_bce(s) else str(int(s.split("-")[0]))
 
 
 def _target_path(target: str) -> str:

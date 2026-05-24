@@ -17,3 +17,21 @@ def test_parse_dimension_velocity():
 def test_parse_dimensionless():
     dim = parse_dimension("1")
     assert dimsys_SI.get_dimensional_dependencies(dim) == {}
+
+def test_parse_dimension_current_charge():
+    # electric charge = current * time
+    from sympy.physics.units import current, time as _time
+    got = dimsys_SI.get_dimensional_dependencies(parse_dimension("I T"))
+    want = dimsys_SI.get_dimensional_dependencies(current * _time)
+    assert got == want
+
+def test_parse_dimension_coulomb_constant():
+    # k_e has dimension M L^3 T^-4 I^-2; k_e * q^2 / r^2 must be a force
+    from sympy.physics.units import current
+    ke = parse_dimension("M L^3 T^-4 I^-2")
+    q = parse_dimension("I T")
+    r = parse_dimension("L")
+    force = ke * q * q / r**2
+    got = dimsys_SI.get_dimensional_dependencies(force)
+    want = dimsys_SI.get_dimensional_dependencies(parse_dimension("M L T^-2"))
+    assert got == want
